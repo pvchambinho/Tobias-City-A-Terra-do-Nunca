@@ -10,27 +10,47 @@
     "zones": [
       {
         "id": "zone_a",
-        "name": "Zona A",
+        "name": "Norte",
         "faction_id": "faction_a",
-        "neighborhood_ids": []
+        "neighborhood_ids": [
+          "bairro_01",
+          "bairro_02",
+          "bairro_03",
+          "bairro_04"
+        ]
       },
       {
         "id": "zone_b",
-        "name": "Zona B",
+        "name": "Leste",
         "faction_id": "faction_b",
-        "neighborhood_ids": []
+        "neighborhood_ids": [
+          "bairro_05",
+          "bairro_06",
+          "bairro_07",
+          "bairro_08"
+        ]
       },
       {
         "id": "zone_c",
-        "name": "Zona C",
+        "name": "Sul",
         "faction_id": "faction_c",
-        "neighborhood_ids": []
+        "neighborhood_ids": [
+          "bairro_09",
+          "bairro_10",
+          "bairro_11",
+          "bairro_12"
+        ]
       },
       {
         "id": "zone_d",
-        "name": "Zona D",
+        "name": "Oeste",
         "faction_id": "faction_d",
-        "neighborhood_ids": []
+        "neighborhood_ids": [
+          "bairro_13",
+          "bairro_14",
+          "bairro_15",
+          "bairro_16"
+        ]
       }
     ],
     "factions": [
@@ -257,6 +277,202 @@
         "orientation_evidence": "ufs_figure_06_2022",
         "orientation_precision": "approximate_visual_reference_not_geometry"
       }
+    ],
+    "gameplay_neighborhoods": [
+      {
+        "id": "bairro_01",
+        "name": "Bairro 01 (identidade em definição)",
+        "zone_id": "zone_a",
+        "status": "gameplay_slot_defined_cartographic_identity_pending"
+      },
+      {
+        "id": "bairro_02",
+        "name": "Bairro 02 (identidade em definição)",
+        "zone_id": "zone_a",
+        "status": "gameplay_slot_defined_cartographic_identity_pending"
+      },
+      {
+        "id": "bairro_03",
+        "name": "Bairro 03 (identidade em definição)",
+        "zone_id": "zone_a",
+        "status": "gameplay_slot_defined_cartographic_identity_pending"
+      },
+      {
+        "id": "bairro_04",
+        "name": "Bairro 04 (identidade em definição)",
+        "zone_id": "zone_a",
+        "status": "gameplay_slot_defined_cartographic_identity_pending"
+      },
+      {
+        "id": "bairro_05",
+        "name": "Bairro 05 (identidade em definição)",
+        "zone_id": "zone_b",
+        "status": "gameplay_slot_defined_cartographic_identity_pending"
+      },
+      {
+        "id": "bairro_06",
+        "name": "Bairro 06 (identidade em definição)",
+        "zone_id": "zone_b",
+        "status": "gameplay_slot_defined_cartographic_identity_pending"
+      },
+      {
+        "id": "bairro_07",
+        "name": "Bairro 07 (identidade em definição)",
+        "zone_id": "zone_b",
+        "status": "gameplay_slot_defined_cartographic_identity_pending"
+      },
+      {
+        "id": "bairro_08",
+        "name": "Bairro 08 (identidade em definição)",
+        "zone_id": "zone_b",
+        "status": "gameplay_slot_defined_cartographic_identity_pending"
+      },
+      {
+        "id": "bairro_09",
+        "name": "Bairro 09 (identidade em definição)",
+        "zone_id": "zone_c",
+        "status": "gameplay_slot_defined_cartographic_identity_pending"
+      },
+      {
+        "id": "bairro_10",
+        "name": "Bairro 10 (identidade em definição)",
+        "zone_id": "zone_c",
+        "status": "gameplay_slot_defined_cartographic_identity_pending"
+      },
+      {
+        "id": "bairro_11",
+        "name": "Bairro 11 (identidade em definição)",
+        "zone_id": "zone_c",
+        "status": "gameplay_slot_defined_cartographic_identity_pending"
+      },
+      {
+        "id": "bairro_12",
+        "name": "Bairro 12 (identidade em definição)",
+        "zone_id": "zone_c",
+        "status": "gameplay_slot_defined_cartographic_identity_pending"
+      },
+      {
+        "id": "bairro_13",
+        "name": "Bairro 13 (identidade em definição)",
+        "zone_id": "zone_d",
+        "status": "gameplay_slot_defined_cartographic_identity_pending"
+      },
+      {
+        "id": "bairro_14",
+        "name": "Bairro 14 (identidade em definição)",
+        "zone_id": "zone_d",
+        "status": "gameplay_slot_defined_cartographic_identity_pending"
+      },
+      {
+        "id": "bairro_15",
+        "name": "Bairro 15 (identidade em definição)",
+        "zone_id": "zone_d",
+        "status": "gameplay_slot_defined_cartographic_identity_pending"
+      },
+      {
+        "id": "bairro_16",
+        "name": "Bairro 16 (identidade em definição)",
+        "zone_id": "zone_d",
+        "status": "gameplay_slot_defined_cartographic_identity_pending"
+      }
+    ],
+    "control_points": [
+      {
+        "id": "control_point_01",
+        "name": "Bandeira 01",
+        "zone_id": "zone_a",
+        "owner_gang_id": "gang_a1",
+        "between_neighborhood_ids": [
+          "bairro_01",
+          "bairro_02"
+        ],
+        "placement_status": "location_pending_cartographic_validation",
+        "capture_system_status": "data_model_only_runtime_capture_not_implemented"
+      },
+      {
+        "id": "control_point_02",
+        "name": "Bandeira 02",
+        "zone_id": "zone_a",
+        "owner_gang_id": "gang_a2",
+        "between_neighborhood_ids": [
+          "bairro_03",
+          "bairro_04"
+        ],
+        "placement_status": "location_pending_cartographic_validation",
+        "capture_system_status": "data_model_only_runtime_capture_not_implemented"
+      },
+      {
+        "id": "control_point_03",
+        "name": "Bandeira 03",
+        "zone_id": "zone_b",
+        "owner_gang_id": "gang_b1",
+        "between_neighborhood_ids": [
+          "bairro_05",
+          "bairro_06"
+        ],
+        "placement_status": "location_pending_cartographic_validation",
+        "capture_system_status": "data_model_only_runtime_capture_not_implemented"
+      },
+      {
+        "id": "control_point_04",
+        "name": "Bandeira 04",
+        "zone_id": "zone_b",
+        "owner_gang_id": "gang_b2",
+        "between_neighborhood_ids": [
+          "bairro_07",
+          "bairro_08"
+        ],
+        "placement_status": "location_pending_cartographic_validation",
+        "capture_system_status": "data_model_only_runtime_capture_not_implemented"
+      },
+      {
+        "id": "control_point_05",
+        "name": "Bandeira 05",
+        "zone_id": "zone_c",
+        "owner_gang_id": "gang_c1",
+        "between_neighborhood_ids": [
+          "bairro_09",
+          "bairro_10"
+        ],
+        "placement_status": "location_pending_cartographic_validation",
+        "capture_system_status": "data_model_only_runtime_capture_not_implemented"
+      },
+      {
+        "id": "control_point_06",
+        "name": "Bandeira 06",
+        "zone_id": "zone_c",
+        "owner_gang_id": "gang_c2",
+        "between_neighborhood_ids": [
+          "bairro_11",
+          "bairro_12"
+        ],
+        "placement_status": "location_pending_cartographic_validation",
+        "capture_system_status": "data_model_only_runtime_capture_not_implemented"
+      },
+      {
+        "id": "control_point_07",
+        "name": "Bandeira 07",
+        "zone_id": "zone_d",
+        "owner_gang_id": "gang_d1",
+        "between_neighborhood_ids": [
+          "bairro_13",
+          "bairro_14"
+        ],
+        "placement_status": "location_pending_cartographic_validation",
+        "capture_system_status": "data_model_only_runtime_capture_not_implemented"
+      },
+      {
+        "id": "control_point_08",
+        "name": "Bandeira 08",
+        "zone_id": "zone_d",
+        "owner_gang_id": "gang_d2",
+        "between_neighborhood_ids": [
+          "bairro_15",
+          "bairro_16"
+        ],
+        "placement_status": "location_pending_cartographic_validation",
+        "capture_system_status": "data_model_only_runtime_capture_not_implemented"
+      }
     ]
   },
   "continuous_world": {
@@ -276,8 +492,11 @@
       4,
       4,
       4,
-      3
+      4
     ],
-    "do_not_invent_road_geometry": true
+    "do_not_invent_road_geometry": true,
+    "gameplay_neighborhood_count": 16,
+    "real_reference_neighborhood_count": 15,
+    "keep_real_cartography_separate_from_gameplay_slots": true
   }
 }
