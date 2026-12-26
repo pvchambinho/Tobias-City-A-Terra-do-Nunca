@@ -112,7 +112,7 @@ jobs:
 
       - name: Verify APK
         run: |
-          APK="project/build/Cyberika-TobiasCity-0.10.0-visual-preview-debug.apk"
+          APK="project/build/Tobias-City-0.10.0-visual-preview-debug.apk"
           test -s "$APK"
           unzip -t "$APK"
           /usr/lib/android-sdk/build-tools/33.0.2/apksigner verify --verbose "$APK"
@@ -122,5 +122,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Tobias-City-0.10.0-visual-preview-Android-debug
-          path: project/build/Cyberika-TobiasCity-0.10.0-visual-preview-debug.apk
+          path: project/build/Tobias-City-0.10.0-visual-preview-debug.apk
           if-no-files-found: error
