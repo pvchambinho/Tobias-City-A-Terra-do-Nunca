@@ -211,8 +211,8 @@ func _build_camera() -> void:
 func _add_game_layers() -> void:
 	var controls: CanvasLayer = load("res://scripts/mobile_controls.gd").new()
 	add_child(controls)
-	var menu: CanvasLayer = load("res://scripts/modxambex_menu.gd").new()
-	menu.name = "ModXambexMenu"
+	var menu: CanvasLayer = load("res://scripts/tobias_city_assist_menu.gd").new()
+	menu.name = "TobiasCityAssistMenu"
 	add_child(menu)
 	var hud: CanvasLayer = load("res://scripts/game_hud.gd").new()
 	hud.name = "GameHUD"
