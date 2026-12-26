@@ -495,100 +495,46 @@ func _spawn_zone_gangs() -> void:
 
 
 func _build_zone_block_buildings(parent: Node3D, zone_id: String, tint: Color) -> void:
-	# Pequenas quadras habitadas ampliam a densidade arquitetônica para além dos
-	# dois marcos centrais de cada território, preservando o corredor de entrada.
-	var shell := _mat(Color(0.075, 0.09, 0.12), 0.12, 0.88)
-	var trim := _mat(Color(0.19, 0.23, 0.27), 0.68, 0.38)
-	var glass := _mat(Color(0.018, 0.11, 0.15), 0.58, 0.2, tint * 0.16)
-	var glow := _mat(tint.lightened(0.12), 0.24, 0.28, tint * 0.78)
-	var warm := _mat(Color(0.82, 0.48, 0.22), 0.12, 0.42, Color(0.42, 0.16, 0.035))
-	var vent_dark := _mat(Color(0.025, 0.035, 0.055), 0.52, 0.48)
+	# Quatro edifícios originais por território substituem a geometria procedural.
+	# Mantemos os pontos de implantação e colisores individuais para não alterar
+	# corredores, mobiliário, rotas ou interações existentes.
+	var asset_path := "res://art/environment/street/zone_residential_block.glb"
+	var packed: PackedScene = load(asset_path)
+	if packed == null:
+		push_error("Módulo residencial territorial não foi importado: " + asset_path)
+		return
 	var positions := [
 		Vector3(-12.0, 0.0, -13.0),
 		Vector3(12.0, 0.0, -13.0),
 		Vector3(-12.0, 0.0, 13.0),
 		Vector3(12.0, 0.0, 13.0)
 	]
+	var asset_scale := Vector3(0.90, 0.90, 0.90)
+	var collision_size := Vector3(5.1, 6.5, 3.6) * asset_scale
 	for index in range(positions.size()):
-		var building := Node3D.new()
+		var building := packed.instantiate() as Node3D
 		building.name = "ZoneBlockBuilding_%s_%02d" % [zone_id, index + 1]
 		building.position = positions[index]
+		building.scale = asset_scale
+		building.rotation.y = PI if index % 2 == 1 else 0.0
 		building.add_to_group("zone_block_buildings")
 		building.set_meta("zone_id", zone_id)
 		building.set_meta("block_index", index + 1)
+		building.set_meta("asset_path", asset_path)
+		building.set_meta("collision_size", collision_size)
 		parent.add_child(building)
-		var width := 4.6 + float(index % 2) * 0.5
-		var depth := 3.6
-		var height := 4.8 + float((index + (1 if zone_id == "zone_c" else 0)) % 3) * 0.85
-		_box(building, Vector3(width, height, depth), Vector3(0.0, height * 0.5, 0.0), shell)
-		_box(building, Vector3(width + 0.22, 0.16, depth + 0.22), Vector3(0.0, height + 0.08, 0.0), trim)
-		_box(building, Vector3(width * 0.82, 0.10, 0.12), Vector3(0.0, height * 0.48, depth * 0.5 + 0.075), glow)
-		for window_index in range(2):
-			var window_x := -width * 0.27 if window_index == 0 else width * 0.27
-			_box(building, Vector3(0.92, 1.05, 0.08), Vector3(window_x, height * 0.68, depth * 0.5 + 0.055), glass)
-			_box(building, Vector3(1.02, 0.075, 0.12), Vector3(window_x, height * 0.68 - 0.56, depth * 0.5 + 0.10), trim)
-
-		# Caixilharia, soleiras e marquise dão profundidade à fachada na câmera isométrica.
-		for window_index in range(2):
-			var window_x := -width * 0.27 if window_index == 0 else width * 0.27
-			_box(building, Vector3(0.075, 1.12, 0.10), Vector3(window_x, height * 0.68, depth * 0.5 + 0.115), trim)
-			_box(building, Vector3(0.98, 0.065, 0.12), Vector3(window_x, height * 0.68 + 0.54, depth * 0.5 + 0.115), trim)
-			_box(building, Vector3(1.02, 0.10, 0.16), Vector3(window_x, height * 0.68 - 0.60, depth * 0.5 + 0.13), warm)
-		var storefront_canopy := _box(building, Vector3(width * 0.66, 0.12, 0.72), Vector3(0.0, 2.08, depth * 0.5 + 0.42), glow)
-		storefront_canopy.name = "BlockStorefrontCanopy"
-		for canopy_stripe in range(5):
-			_box(building, Vector3(0.055, 0.035, 0.58), Vector3(-width * 0.27 + float(canopy_stripe) * width * 0.135, 2.16, depth * 0.5 + 0.43), warm if canopy_stripe % 2 == 0 else trim)
-		_box(building, Vector3(0.10, 0.72, 0.12), Vector3(-width * 0.43, 1.92, depth * 0.5 + 0.16), trim)
-		_box(building, Vector3(0.10, 0.72, 0.12), Vector3(width * 0.43, 1.92, depth * 0.5 + 0.16), trim)
-		var address_plate := _box(building, Vector3(0.52, 0.28, 0.075), Vector3(width * 0.36, 2.42, depth * 0.5 + 0.17), trim)
-		address_plate.name = "BlockAddressPlate"
-		var address_label := Label3D.new()
-		address_label.name = "BlockAddressNumber"
-		address_label.text = "%02d" % (index + 1)
-		address_label.font_size = 15
-		address_label.pixel_size = 0.006
-		address_label.position = Vector3(width * 0.36, 2.39, depth * 0.5 + 0.215)
-		address_label.modulate = tint.lightened(0.42)
-		address_label.outline_size = 3
-		building.add_child(address_label)
-		var entrance := _box(building, Vector3(0.82, 1.72, 0.09), Vector3(0.0, 0.88, depth * 0.5 + 0.06), trim)
-		entrance.name = "BlockEntranceFrame"
-		_box(building, Vector3(0.62, 1.48, 0.055), Vector3(0.0, 0.84, depth * 0.5 + 0.12), glass)
-		# Marquise, montantes e unidades de climatização dão escala de rua às quadras.
-		var canopy := _box(building, Vector3(width * 0.48, 0.14, 0.78), Vector3(0.0, 1.92, depth * 0.5 + 0.38), glow)
-		canopy.name = "BlockEntranceCanopy"
-		for support_x in [-width * 0.21, width * 0.21]:
-			_box(building, Vector3(0.075, 0.58, 0.075), Vector3(support_x, 1.62, depth * 0.5 + 0.64), trim)
-		for ac_index in range(2):
-			var ac_window_x := -width * 0.27 if ac_index == 0 else width * 0.27
-			var ac_unit := _box(building, Vector3(0.54, 0.30, 0.34), Vector3(ac_window_x, height * 0.49, depth * 0.5 + 0.19), trim)
-			ac_unit.name = "BlockACUnit_%02d" % (ac_index + 1)
-			for vent_index in range(3):
-				_box(building, Vector3(0.38, 0.025, 0.035), Vector3(ac_window_x, height * 0.49 - 0.075 + float(vent_index) * 0.075, depth * 0.5 + 0.37), vent_dark)
-		_box(building, Vector3(width * 0.72, 0.08, 0.24), Vector3(0.0, height + 0.25, 0.0), glow)
-		var sign := Label3D.new()
-		sign.name = "BlockFacadeSign"
-		sign.text = ["MÓDULO 01", "SERVIÇOS", "MORADIA", "OFICINA"][index]
-		sign.font_size = 11
-		sign.pixel_size = 0.006
-		sign.position = Vector3(0.0, height - 0.45, depth * 0.5 + 0.14)
-		sign.modulate = tint.lightened(0.28)
-		sign.outline_size = 4
-		building.add_child(sign)
-		# Caixas técnicas e dutos curtos variam a silhueta dos telhados.
-		_box(building, Vector3(0.82, 0.52, 0.72), Vector3(width * 0.28, height + 0.40, -0.55), trim)
-		_box(building, Vector3(0.12, 0.68, 0.12), Vector3(-width * 0.30, height + 0.40, -0.55), warm)
 		var collision_body := StaticBody3D.new()
 		collision_body.name = building.name + "_Collision"
-		collision_body.position = Vector3(0.0, height * 0.5, 0.0)
+		collision_body.position = positions[index] + Vector3(0.0, collision_size.y * 0.5, 0.0)
 		collision_body.add_to_group("zone_block_building_colliders")
+		collision_body.set_meta("zone_id", zone_id)
+		collision_body.set_meta("asset_path", asset_path)
 		var collision_shape := BoxShape3D.new()
-		collision_shape.size = Vector3(width, height, depth)
+		collision_shape.size = collision_size
 		var collision := CollisionShape3D.new()
 		collision.shape = collision_shape
 		collision_body.add_child(collision)
-		building.add_child(collision_body)
-
+		parent.add_child(collision_body)
 
 
 func _build_zone_public_furniture(parent: Node3D, zone_id: String, tint: Color) -> void:
