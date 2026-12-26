@@ -21,6 +21,7 @@ func _attack() -> void:
 	if bool(actor.get("is_dead")):
 		return
 	cooldown_left = attack_cooldown
+	AudioManager.play_combat_swing()
 	var animation_controller := actor.get_node_or_null("AnimationController")
 	if is_instance_valid(animation_controller) and animation_controller.has_method("play_attack"):
 		animation_controller.call("play_attack")
