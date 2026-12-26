@@ -400,25 +400,46 @@ func _run() -> void:
 			_fail("Cada zona precisa de dois colisores de poste: " + collider_zone)
 			return
 	var block_counts: Dictionary = {}
+	var block_collider_by_name: Dictionary = {}
+	for block_collider in zone_block_colliders:
+		block_collider_by_name[block_collider.name] = block_collider
 	for block_building in zone_block_buildings:
 		var block_zone := str(block_building.get_meta("zone_id", ""))
 		if not ["zone_a", "zone_b", "zone_c", "zone_d"].has(block_zone):
 			_fail("Edifício de quadra associado a território desconhecido: " + block_zone)
 			return
-		if block_building.get_node_or_null("BlockEntranceFrame") == null or block_building.get_node_or_null("BlockFacadeSign") == null or block_building.get_node_or_null(block_building.name + "_Collision") == null:
-			_fail("Módulo de quadra sem entrada, identificação ou colisão: " + block_building.name)
-			return
-		if block_building.get_node_or_null("BlockEntranceCanopy") == null or block_building.get_node_or_null("BlockACUnit_01") == null or block_building.get_node_or_null("BlockACUnit_02") == null:
-			_fail("Módulo de quadra sem marquise ou unidades de climatização: " + block_building.name)
+		if str(block_building.get_meta("asset_path", "")) != required_zone_block_asset:
+			_fail("Quadra territorial não usa o GLB residencial original: " + block_building.name)
 			return
 		if block_building.find_children("*", "MeshInstance3D", true, false).size() < 9:
-			_fail("Fachada de quadra sem densidade mínima de detalhes: " + block_building.name)
+			_fail("GLB residencial sem densidade mínima de malhas: " + block_building.name)
+			return
+		var expected_collider_name := block_building.name + "_Collision"
+		var block_collider: StaticBody3D = block_collider_by_name.get(expected_collider_name) as StaticBody3D
+		if block_collider == null:
+			_fail("Quadra territorial sem colisor físico independente: " + block_building.name)
+			return
+		if str(block_collider.get_meta("asset_path", "")) != required_zone_block_asset:
+			_fail("Colisor não corresponde ao GLB residencial: " + expected_collider_name)
+			return
+		var block_shape := block_collider.get_node_or_null("CollisionShape3D") as CollisionShape3D
+		if block_shape == null or not block_shape.shape is BoxShape3D:
+			_fail("Quadra territorial sem forma de colisão retangular: " + expected_collider_name)
+			return
+		var expected_block_size := Vector3(4.59, 5.85, 3.24)
+		if not (block_shape.shape as BoxShape3D).size.is_equal_approx(expected_block_size):
+			_fail("Envelope físico da quadra territorial divergente: " + expected_collider_name)
+			return
+		var expected_block_position: Vector3 = block_building.position + Vector3(0.0, expected_block_size.y * 0.5, 0.0)
+		if not block_collider.position.is_equal_approx(expected_block_position):
+			_fail("Posição do colisor não acompanha a implantação do GLB: " + expected_collider_name)
 			return
 		block_counts[block_zone] = int(block_counts.get(block_zone, 0)) + 1
 	for expected_block_zone in ["zone_a", "zone_b", "zone_c", "zone_d"]:
 		if int(block_counts.get(expected_block_zone, 0)) != 4:
-			_fail("Cada zona precisa de quatro módulos arquitetônicos distintos: " + expected_block_zone)
+			_fail("Cada zona precisa de quatro módulos arquitetônicos originais: " + expected_block_zone)
 			return
+
 	# Duas fachadas comerciais por território devem apresentar toldo, vitrine,
 	# letreiro próprio e luz de identificação, sem depender de interação fictícia.
 	var zone_shopfronts := get_tree().get_nodes_in_group("zone_shopfronts")
