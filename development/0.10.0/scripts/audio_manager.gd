@@ -170,6 +170,39 @@ func play_ui_feedback() -> void:
 	_ui_player.play()
 
 
+func play_combat_swing() -> void:
+	play_sfx(_make_original_sweep(430.0, 175.0, 0.12, 0.14), -4.0)
+
+
+func play_hit_impact() -> void:
+	play_sfx(_make_original_sweep(155.0, 62.0, 0.10, 0.20), -2.0)
+
+
+func play_portal_transition() -> void:
+	play_sfx(_make_original_sweep(260.0, 920.0, 0.34, 0.12), -5.0)
+
+
+func _make_original_sweep(start_frequency: float, end_frequency: float, duration: float, amplitude: float) -> AudioStreamWAV:
+	var safe_duration := clampf(duration, 0.025, 1.0)
+	var frames := maxi(1, int(SAMPLE_RATE * safe_duration))
+	var pcm := PackedByteArray()
+	pcm.resize(frames * 2)
+	for frame in range(frames):
+		var progress := float(frame) / float(frames)
+		var time := float(frame) / float(SAMPLE_RATE)
+		var frequency := lerpf(start_frequency, end_frequency, progress)
+		var envelope := pow(1.0 - progress, 1.8) * minf(1.0, progress * 24.0)
+		var fundamental := sin(TAU * frequency * time)
+		var harmonic := sin(TAU * frequency * 1.51 * time) * 0.22
+		var sample := (fundamental + harmonic) * envelope * clampf(amplitude, 0.0, 0.35)
+		pcm.encode_s16(frame * 2, int(round(clampf(sample, -1.0, 1.0) * 32767.0)))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = SAMPLE_RATE
+	stream.stereo = false
+	stream.data = pcm
+	return stream
+
 func _make_original_ui_tone() -> AudioStreamWAV:
 	var duration := 0.075
 	var frames := int(SAMPLE_RATE * duration)
