@@ -70,6 +70,26 @@ func _run() -> void:
 		_fail("stream de feedback da interface está vazio")
 		return
 
+	# Efeitos originais de combate e transição precisam gerar streams válidos
+	# e ocupar canais independentes do pool SFX.
+	for effect_method in ["play_combat_swing", "play_hit_impact", "play_portal_transition"]:
+		if not manager.has_method(effect_method):
+			_fail("efeito original ausente no AudioManager: " + effect_method)
+			return
+		manager.call(effect_method)
+	var original_effect_channels := 0
+	for effect_player in manager.get("_sfx_players"):
+		if effect_player.playing:
+			original_effect_channels += 1
+			if not effect_player.stream is AudioStreamWAV or effect_player.stream.get_length() <= 0.0:
+				_fail("efeito original sem stream WAV válido")
+				return
+	if original_effect_channels != 3:
+		_fail("efeitos de combate e portal não ocuparam três canais independentes")
+		return
+	for effect_player in manager.get("_sfx_players"):
+		effect_player.stop()
+
 	# Dois efeitos simultâneos devem ocupar canais distintos, sem cortar o primeiro.
 	var test_sfx: AudioStream = manager.call("_make_original_ui_tone")
 	manager.call("play_sfx", test_sfx)
