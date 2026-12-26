@@ -200,6 +200,14 @@ A cidade deve ser uma reimaginação cyberpunk ficcional da sede de Tobias Barre
 - Os 16 bairros são organizados em **quatro zonas**.
 - Existem **oito gangues**, com **duas gangues em cada zona**.
 - As gangues disputam e controlam **pontos estratégicos entre os bairros**. O controle territorial acontece por esses pontos e suas conexões; não é uma divisão simples de uma gangue para cada bairro.
+ 
+### Estado atual comprovado no repositório
+ 
+- O atlas já declara 16 slots de gameplay (`bairro_01` a `bairro_16`), distribuídos quatro por zona.
+- O roster de dados já contém quatro facções e oito gangues, duas por zona.
+- O atlas contém oito pontos de controle iniciais, dois por zona, cada um associado a uma gangue e ligado conceitualmente a um par de bairros.
+- Os nomes e a correspondência geográfica dos 16 slots ainda são provisórios; os pares dos pontos ainda não representam coordenadas validadas.
+- A captura de pontos está descrita como modelo de dados, mas a mecânica de captura em tempo de execução ainda não está implementada. Portanto, estrutura de dados existente não deve ser anunciada como domínio territorial jogável concluído.
 - O **Centro** funciona como núcleo urbano, comercial e narrativo, conectado aos bairros e às zonas. Não deve ser contado como um 17º bairro sem uma decisão explícita de design.
 - A distribuição de bairros, fronteiras de zona, pontos de controle, rotas e áreas de influência deve ser definida de forma coerente com a geografia e com a jogabilidade. Não inventar nomes ou limites reais; quando a organização for ficcional, identificá-la como tal.
 - Ruas, quadras e setores conectados; transições discretas de carregamento são permitidas, teletransporte como navegação principal não.
