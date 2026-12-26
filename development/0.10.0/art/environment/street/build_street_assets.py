@@ -257,6 +257,39 @@ def build_centro_commercial():
     export_objects(start, OUT / "centro_commercial.glb")
 
 
+def build_zone_residential_block():
+    start = set(bpy.context.scene.objects)
+    # Fachada modular original para quadras territoriais: comércio no térreo,
+    # moradia no pavimento superior e infraestrutura urbana compacta.
+    w, d, h = 5.1, 3.6, 6.5
+    front = -d / 2
+    cube("ZoneBlock | weathered concrete shell", (0, 0, h/2), (w, d, h), CONCRETE)
+    cube("ZoneBlock | stone plinth", (0, front-0.06, 0.28), (w+0.16, 0.18, 0.56), METAL)
+    # Loja térrea com vitrine, porta lateral e marquise metálica.
+    window("ZoneBlock | ground storefront", -0.45, 1.65, 2.35, 2.05, front, CYAN)
+    cube("ZoneBlock | shop door frame", (1.78, front-0.10, 1.48), (0.82, 0.18, 2.96), STEEL)
+    cube("ZoneBlock | shop door glass", (1.78, front-0.21, 1.55), (0.60, 0.04, 2.52), GLASS)
+    cube("ZoneBlock | canopy", (0, front-0.48, 2.88), (w+0.28, 0.92, 0.18), FABRIC)
+    for x in [-2.2, 2.2]:
+        cube("ZoneBlock | canopy support", (x, front-0.48, 2.35), (0.09, 0.12, 1.0), STEEL)
+    cube("ZoneBlock | storefront sign backing", (0, front-0.13, 3.35), (3.0, 0.18, 0.38), METAL)
+    cube("ZoneBlock | sign light", (0, front-0.24, 3.36), (2.55, 0.035, 0.045), AMBER, 0.01)
+    # Pavimento residencial: duas janelas com esquadrias e peitoris.
+    for x in [-1.35, 1.35]:
+        window("ZoneBlock | upper residential window", x, 5.05, 1.12, 1.35, front, MAGENTA if x < 0 else CYAN)
+        cube("ZoneBlock | planter sill", (x, front-0.22, 4.25), (1.30, 0.34, 0.12), STEEL)
+    cube("ZoneBlock | balcony rail", (0, front-0.38, 4.35), (w*0.72, 0.08, 0.08), METAL)
+    for x in [-1.75, -0.9, 0, 0.9, 1.75]:
+        cube("ZoneBlock | balcony baluster", (x, front-0.38, 4.12), (0.045, 0.08, 0.48), STEEL, 0.008)
+    # Cobertura, caixa técnica e drenagem lateral.
+    cube("ZoneBlock | roof parapet", (0, front-0.04, h+0.20), (w+0.16, 0.22, 0.40), METAL)
+    cube("ZoneBlock | rooftop service housing", (1.45, 0.55, h+0.42), (0.92, 0.88, 0.72), STEEL)
+    for z in [1.1, 2.0, 2.9, 3.8, 4.7, 5.6]:
+        cube("ZoneBlock | side ventilation", (w/2+0.04, 0.15, z), (0.08, 0.62, 0.16), STEEL, 0.012)
+    cube("ZoneBlock | facade identity strip", (-w/2+0.12, front-0.12, 4.0), (0.07, 0.08, 2.5), CYAN, 0.012)
+    export_objects(start, OUT / "zone_residential_block.glb")
+
+
 def build_workshop():
     start = set(bpy.context.scene.objects)
     w, d, h = 10.5, 6.4, 9.2
@@ -712,6 +745,7 @@ build_centro_commercial()
 build_centro_civic_hub()
 build_centro_residential_gallery()
 build_centro_gallery_annex()
+build_zone_residential_block()
 build_workshop()
 build_residential()
 build_richelieu_atelier()
