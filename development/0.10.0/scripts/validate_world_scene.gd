@@ -21,6 +21,12 @@ func _run() -> void:
 	# diretório de usuário isolado e recria explicitamente um estado limpo.
 	SaveManager.save_write_blocked = false
 	SaveManager.new_game()
+	# new_game() limpa o estado de campanha criado no _ready do autoload.
+	# Recriar as missões aqui garante que a morte real do inimigo exercite
+	# a integração EnemyController -> MissionManager, e não apenas os prêmios.
+	if not MissionManager.initialize_campaign():
+		_fail("Não foi possível inicializar a campanha para o teste integrado de combate.")
+		return
 	if not SaveManager.save_game():
 		_fail("Não foi possível preparar o salvamento limpo do teste de mundo.")
 		return
@@ -1567,7 +1573,17 @@ func _run() -> void:
 	if int(player_data.get("experience", 0)) != xp_before + 35:
 		_fail("Derrotar raider não concedeu XP.")
 		return
-	print("WORLD_TEST_STAGE: combat and rewards validated")
+	var campaign_world: Dictionary = SaveManager.state.get("world", {})
+	var campaign_missions: Dictionary = campaign_world.get("missions", {})
+	var first_contact: Dictionary = campaign_missions.get("first_contact", {})
+	var first_contact_objectives: Dictionary = first_contact.get("objectives", {})
+	if not bool(first_contact.get("accepted", false)) or int(first_contact_objectives.get("raiders", 0)) != 1:
+		_fail("A derrota real do raider não avançou o objetivo Primeiro confronto pela integração de gameplay.")
+		return
+	if bool(first_contact.get("ready_to_claim", false)) or bool(first_contact.get("claimed", false)):
+		_fail("Um único raider não pode concluir nem resgatar o contrato de três eliminações.")
+		return
+	print("WORLD_TEST_STAGE: combat rewards and first-contact mission event integration validated")
 	# O Jogo do Anjo deve estar ligado a um objeto real da rua e impedir prêmio duplicado.
 	print("WORLD_TEST_STAGE: Angel search points discovered")
 	var angel_spots := get_tree().get_nodes_in_group("angel_search_spots")
