@@ -24,7 +24,7 @@ O objetivo não é entregar apenas uma demonstração visual, uma cena bonita ou
 
 ### Resultado que queremos alcançar
 
-- Cidade cyberpunk contínua, caminhável e reconhecível, com Centro, bairros, ruas, interiores, estabelecimentos e pontos de interesse.
+- Cidade cyberpunk contínua, caminhável e reconhecível, com Centro, 16 bairros, ruas, interiores, estabelecimentos e pontos de interesse.
 - Protagonista controlável, com movimentação, combate, animações, equipamentos, evolução e interações.
 - Residência explorável na região da Lagoa da Porta.
 - Campanha, missões, contratos, NPCs, facções e gangues com conteúdo original.
@@ -172,7 +172,7 @@ A branch de produção contém uma base significativa de código, dados e cenas.
 ### Mundo, personagens e apresentação
 
 - Fundação de mundo contínuo graybox, com Centro e quatro zonas.
-- Estrutura de quatro facções e oito gangues como direção de design; atribuições territoriais finais dependem de cartografia verificada.
+- Estrutura territorial de jogo aprovada: 16 bairros distribuídos entre quatro zonas; oito gangues no total, duas por zona, disputam e controlam pontos estratégicos entre bairros.
 - Modelos 3D do protagonista e inimigos, com controlador de animação.
 - Módulos de rua, fachadas, mobiliário, sinalização e infraestrutura urbana.
 - Residência explorável na região da Lagoa da Porta.
@@ -184,7 +184,7 @@ A branch de produção contém uma base significativa de código, dados e cenas.
 
 - A base do mundo ainda contém graybox e módulos que precisam de acabamento artístico, variedade e inspeção visual.
 - O mapa 150×150 é uma fundação de produção, não a representação final da sede municipal.
-- A fonte UFS (2022) descreve 15 bairros e uma Zona de Expansão, listando Centro + 14 outros bairros nomeados + a Zona de Expansão (16 referências territoriais contando o Centro). O escopo de design informado para o jogo é 16 bairros periféricos + Centro; portanto, não está confirmado pela fonte atual e deve ser conciliado com a cartografia municipal antes de adicionar qualquer bairro ao JSON do mundo. Fonte: https://ri.ufs.br/bitstream/riufs/18650/2/KAROLAINE_SANTOS_SILVA.pdf
+- A referência acadêmica da UFS (2022) descreve uma classificação territorial real com Centro, bairros nomeados e Zona de Expansão. Essa classificação é contexto cartográfico e histórico, não regra para a estrutura de gameplay. O desenho ficcional aprovado para Tobias City é fixo: 16 bairros de jogo distribuídos em quatro zonas e oito gangues (duas por zona) que controlam pontos estratégicos entre bairros. A nomenclatura e os limites jogáveis podem ser adaptados à ficção, mantendo separados os fatos reais e a geografia inventada. Fonte de contexto: https://ri.ufs.br/bitstream/riufs/18650/2/KAROLAINE_SANTOS_SILVA.pdf
 - A campanha, diálogos, NPCs, interiores, estabelecimentos, patrulhas e conteúdo de cada zona ainda precisam de expansão e integração.
 - O Jogo do Anjo e seus rankings/metas compartilhadas são locais e simulados.
 - A migração do save 0.9.3 já tem implementação e testes por fixture, mas precisa continuar protegida e ser validada com cópias reais de saves e em Android.
@@ -192,15 +192,16 @@ A branch de produção contém uma base significativa de código, dados e cenas.
 
 ## 8. Mundo e identidade territorial
 
-A cidade deve ser uma reimaginação cyberpunk ficcional da sede de Tobias Barreto, mantendo a geografia real como matriz espacial e cultural.
+A cidade deve ser uma reimaginação cyberpunk ficcional da sede de Tobias Barreto, mantendo a geografia real como matriz espacial e cultural, sem limitar a organização territorial do jogo à nomenclatura administrativa encontrada em uma fonte específica.
 
-### Estrutura de mundo aprovada
+### Estrutura territorial de jogo aprovada
 
-- Centro como núcleo urbano, comercial e narrativo.
-- Quatro zonas ficcionais ao redor do Centro.
-- Quatro facções principais, com duas gangues por facção: oito gangues no total.
-- Escopo aprovado: 16 bairros periféricos + Centro. A lista acadêmica transcrita no atlas atual contém Centro + 15 bairros periféricos; há uma divergência de um bairro que precisa ser resolvida com fonte municipal antes de fechar o mapa. Não inventar o nome faltante.
-- Distribuição-alvo de bairros entre zonas somente depois da validação cartográfica e da contiguidade espacial.
+- **16 bairros** compõem o território urbano jogável.
+- Os 16 bairros são organizados em **quatro zonas**.
+- Existem **oito gangues**, com **duas gangues em cada zona**.
+- As gangues disputam e controlam **pontos estratégicos entre os bairros**. O controle territorial acontece por esses pontos e suas conexões; não é uma divisão simples de uma gangue para cada bairro.
+- O **Centro** funciona como núcleo urbano, comercial e narrativo, conectado aos bairros e às zonas. Não deve ser contado como um 17º bairro sem uma decisão explícita de design.
+- A distribuição de bairros, fronteiras de zona, pontos de controle, rotas e áreas de influência deve ser definida de forma coerente com a geografia e com a jogabilidade. Não inventar nomes ou limites reais; quando a organização for ficcional, identificá-la como tal.
 - Ruas, quadras e setores conectados; transições discretas de carregamento são permitidas, teletransporte como navegação principal não.
 - Residência do protagonista na região da Lagoa da Porta.
 - Boate do Anjo localizada em Downtown.
@@ -215,12 +216,12 @@ Usar essas referências com respeito, distinguindo dados reais de adaptações f
 
 Priorizar cartografia municipal atual e arquivos geoespaciais oficiais. IBGE, UFS e SEPLAN/Observatório de Sergipe são fontes complementares com finalidades e escalas distintas. Mapas de setores censitários não são limites de bairros. Posições aproximadas descritas em texto não são coordenadas nem polígonos.
 
-Antes de fechar o mapa:
+Antes de fechar a camada de inspiração geográfica:
 1. obter ou confirmar a base municipal de bairros e logradouros;
 2. conferir malha viária, quadras, drenagem e acessos;
 3. registrar sistema de coordenadas, data, escala, fonte e licença;
 4. validar visualmente a geometria antes de criar setores jogáveis;
-5. só então distribuir zonas, facções e rotas narrativas.
+5. sobrepor a organização ficcional das quatro zonas, 16 bairros e pontos de controle das oito gangues sem confundir essas regras de gameplay com limites administrativos oficiais.
 
 ## 9. Sistemas e regras permanentes
 
@@ -279,7 +280,8 @@ O projeto avança por dependências reais, permitindo trabalho paralelo. Não us
 
 ### Marco B — consolidar mundo e conteúdo
 - Validar a integração dos edifícios e módulos de rua no mundo.
-- Evoluir Centro, bairros e quatro zonas com geografia verificada.
+- Evoluir Centro, 16 bairros e quatro zonas com geografia de referência verificada e organização de jogo coerente.
+- Definir e integrar os pontos de controle e as áreas de influência das oito gangues.
 - Finalizar residência, boate, lojas, interiores e entradas físicas.
 - Ampliar personagens, facções, gangues, patrulhas, veículos e atividades.
 - Substituir graybox prioritário por arte final ou por módulos de qualidade aprovada.
