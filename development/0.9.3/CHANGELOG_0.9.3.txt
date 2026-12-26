@@ -1,4 +1,4 @@
-Cyberika: Tobias City — versão 0.9.3 (desenvolvimento)
+Tobias City — versão 0.9.3 (desenvolvimento)
 - Progressão de XP sobe todos os níveis acumulados, respeitando nível máximo.
 - Abates, XP e recompensas são gravados imediatamente após derrotar inimigos.
 - Créditos e sucata obtidos no loot são gravados imediatamente após coleta.
