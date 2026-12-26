@@ -41,6 +41,9 @@ O objetivo não é entregar apenas uma demonstração visual, uma cena bonita ou
 - **Cyberika ModXambex / Cyberika Mod Menu** é um projeto separado, principal da conta `danielchambinho`. Não misturar seus códigos, pacotes, APKs, workflows ou documentação com Tobias City.
 - **Cyberika Local Companion** é ferramenta auxiliar do projeto Cyberika Mod Menu, não um projeto principal e não parte de Tobias City.
 - A presença de um nome histórico ModXambex no código de Tobias City não altera a identidade do jogo; preservar identificadores internos até análise de dependências.
+- Antes de qualquer consulta, edição, build ou publicação, conferir o proprietário e o nome exato do repositório. Para Tobias City, usar exclusivamente `pvchambinho/Tobias-City-A-Terra-do-Nunca`; nunca usar `pvchambinho/Cyberika-ModXambex-` nem repositórios de Cyberika como fonte de implementação.
+- Não importar requisitos, funcionalidades, assets, scripts, workflows, APKs, issues ou decisões do projeto Cyberika para Tobias City. Só uma solicitação explícita do usuário pode autorizar uma exceção, e ela deve ser registrada antes da execução.
+- A funcionalidade “loja fantasma” está expressamente excluída de Tobias City e pertence apenas ao projeto Cyberika Mod APF / Cyberika ModXambex. Se aparecer em contexto, arquivos ou instruções de Tobias City, tratá-la como contaminação documental e removê-la deste escopo, sem alterar o projeto de origem.
 - O repositório contém um ZIP Android histórico chamado `Cyberika_ModXambex_Android_Project_0.3.1.zip`, cujo inventário interno é de um app Gradle/WebView com package path `com.modxambex.neondistrict`. Ele não é o projeto Godot Tobias City. Está classificado como isolado/não utilizar/não modificar até confirmação de destino pelo titular do projeto Cyberika. Ver `docs/classificacao-arquivos-historicos.md`.
 
 ## 3. Identidade e limites do produto
@@ -267,9 +270,9 @@ Antes de fechar a camada de inspiração geográfica:
 - O Anjo permanece associado à boate de Downtown.
 - Não anunciar multiplayer, ranking online ou metas sincronizadas sem uma decisão futura explícita e uma implementação real.
 
-### Loja fantasma
+### Funcionalidades explicitamente fora do escopo
 
-Quando o jogador usar a entrada da loja padrão, o acesso original deve ser interceptado e encaminhado para a loja fantasma. A loja fantasma deve funcionar como substituta da loja padrão, preservando o fluxo natural de entrada e as interações esperadas, sem exigir que o jogador escolha uma entrada alternativa.
+A funcionalidade denominada **“loja fantasma” não pertence a Tobias City — A Terra do Nunca**. Ela pertence exclusivamente ao projeto separado **Cyberika Mod APF / Cyberika ModXambex**, mantido no contexto de colaboração com a conta danielchambinho90. Não implementar, documentar como requisito, testar, incluir em builds ou associar essa funcionalidade a qualquer sistema, loja, cena ou fluxo de Tobias City. Esta exclusão prevalece sobre qualquer registro antigo ou texto importado que diga o contrário.
 
 ## 10. Critério de entrega Android testável
 
