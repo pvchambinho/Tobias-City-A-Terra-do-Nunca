@@ -31,8 +31,8 @@ func _ready() -> void:
 	var touch_controls: CanvasLayer = load("res://scripts/mobile_controls.gd").new()
 	touch_controls.name = "MobileControls"
 	add_child(touch_controls)
-	var mod_menu: CanvasLayer = load("res://scripts/modxambex_menu.gd").new()
-	mod_menu.name = "ModXambexMenu"
+	var mod_menu: CanvasLayer = load("res://scripts/tobias_city_assist_menu.gd").new()
+	mod_menu.name = "TobiasCityAssistMenu"
 	add_child(mod_menu)
 	var game_hud: CanvasLayer = load("res://scripts/game_hud.gd").new()
 	game_hud.name = "GameHUD"
