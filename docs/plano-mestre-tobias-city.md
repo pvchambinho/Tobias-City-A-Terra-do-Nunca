@@ -184,7 +184,7 @@ A branch de produção contém uma base significativa de código, dados e cenas.
 
 - A base do mundo ainda contém graybox e módulos que precisam de acabamento artístico, variedade e inspeção visual.
 - O mapa 150×150 é uma fundação de produção, não a representação final da sede municipal.
-- A lista de 15 bairros periféricos e o Centro está documentada, mas limites, geometria e atribuições às quatro zonas não devem ser presumidos.
+- A fonte territorial disponível registra 15 bairros periféricos + Centro; o escopo aprovado do jogo prevê 16 bairros periféricos + Centro. A diferença de um bairro permanece pendente de confirmação municipal.
 - A campanha, diálogos, NPCs, interiores, estabelecimentos, patrulhas e conteúdo de cada zona ainda precisam de expansão e integração.
 - O Jogo do Anjo e seus rankings/metas compartilhadas são locais e simulados.
 - A migração do save 0.9.3 já tem implementação e testes por fixture, mas precisa continuar protegida e ser validada com cópias reais de saves e em Android.
@@ -323,12 +323,12 @@ Os documentos abaixo devem ser preservados e tratados como referências ou hist�
 
 ### Sistemas, integração e critérios
 - `docs/0.10.1-plano-tecnico-tobias-city.md` — inventário e especificação técnica detalhada; contém registros históricos e deve ser consultado como referência, não como segundo plano vivo.
-- `docs/0.10.0-auditoria-integracao-0.9.3.md` — histórico de integração e migração dos sistemas legados.
+- `docs/0.10.0-registro-integracao-0.9.3.md` — histórico de integração e migração dos sistemas legados.
 - `docs/0.10.1-finalization-gates.md` — critérios técnicos de aceite e histórico de evidências de validação.
 
 ### Histórico de produção
-- `docs/0.10.0-stage-2-visual-audit.md` — registro histórico de maturidade visual; percentuais e gates antigos não estão vigentes.
-- `docs/0.10.1-project-weighted-audit.md` — registro histórico de medição; não usar percentuais como status atual.
+- `docs/0.10.0-registro-validacao-visual-etapa-2.md` — registro histórico de maturidade visual; percentuais e gates antigos não estão vigentes.
+- `docs/0.10.1-registro-medicao-historica.md` — registro histórico de medição; não usar percentuais como status atual.
 - `docs/0.10.1-production-charter.md` — diretriz de produção incorporada a este Plano Mestre.
 
 ### Acervo visual
