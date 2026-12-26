@@ -209,6 +209,16 @@ A cidade deve ser uma reimaginação cyberpunk ficcional da sede de Tobias Barre
 - Os nomes e a correspondência geográfica dos 16 slots ainda são provisórios; os pares dos pontos ainda não representam coordenadas validadas.
 - A captura de pontos está descrita como modelo de dados, mas a mecânica de captura em tempo de execução ainda não está implementada. Portanto, estrutura de dados existente não deve ser anunciada como domínio territorial jogável concluído.
 - O **Centro** funciona como núcleo urbano, comercial e narrativo, conectado aos bairros e às zonas. Não deve ser contado como um 17º bairro sem uma decisão explícita de design.
+
+### Verificação estrutural recente — 26/12/2026
+
+- O teste integrado da cena principal verifica **16 quadras/edifícios territoriais** instanciados a partir do módulo original `zone_residential_block.glb`, com 16 colisores independentes e distribuição entre as quatro zonas. Isso confirma a quantidade de instâncias e sua estrutura física; não significa 16 modelos arquitetônicos únicos — o mesmo módulo é reutilizado.
+- A avenida central tem seis edifícios originais com envelopes de colisão conferidos pelo teste da cena. O Centro também verifica 16 módulos de pavimentação, além de fachadas prioritárias da clínica e da feira têxtil.
+- A revisão do atlas encontrou uma chave divergente no validador: o código procurava `keep_real_cartography_separate_from_gameplay`, mas o JSON declara `keep_real_cartography_separate_from_gameplay_slots`. A chave foi corrigida no validador.
+- O validador territorial agora exige exatamente oito pontos de controle, dois por zona, com dois bairros distintos pertencentes à própria zona e proprietário associado à zona correta. A execução de CI iniciada após essa correção ainda precisa concluir antes de registrar aprovação.
+- O acervo visual da Biblioteca foi conferido pelo manifesto e pelo catálogo: 56 arquivos no total, sendo 50 capturas de referência do jogo, quatro capturas de fluxos GitHub e dois materiais suplementares de Tobias City. As capturas de Cyberika são referências de experiência/interface, não assets para copiar. O material suplementar inclui a arte conceitual Distrito Neon e uma captura do Tobias City em execução.
+- O catálogo não substitui a revisão individual de cada imagem e sua associação a sistemas/cenas. Essa rastreabilidade visual permanece como tarefa de acabamento.
+
 - A distribuição de bairros, fronteiras de zona, pontos de controle, rotas e áreas de influência deve ser definida de forma coerente com a geografia e com a jogabilidade. Não inventar nomes ou limites reais; quando a organização for ficcional, identificá-la como tal.
 - Ruas, quadras e setores conectados; transições discretas de carregamento são permitidas, teletransporte como navegação principal não.
 - Residência do protagonista na região da Lagoa da Porta.
