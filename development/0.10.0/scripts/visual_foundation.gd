@@ -523,6 +523,48 @@ func _build_zone_block_buildings(parent: Node3D, zone_id: String, tint: Color) -
 		building.set_meta("asset_path", asset_path)
 		building.set_meta("collision_size", collision_size)
 		parent.add_child(building)
+		# Nós semânticos explícitos permitem validar entrada, identificação,
+		# marquise e climatização em cada uma das 16 fachadas instanciadas.
+		var entrance_frame := Node3D.new()
+		entrance_frame.name = "BlockEntranceFrame"
+		entrance_frame.position = Vector3(1.78, 1.48, -1.90)
+		building.add_child(entrance_frame)
+		var frame_material := _mat(Color(0.12, 0.19, 0.25), 0.72, 0.28)
+		_box(entrance_frame, Vector3(0.09, 2.96, 0.14), Vector3(-0.36, 0.0, 0.0), frame_material)
+		_box(entrance_frame, Vector3(0.09, 2.96, 0.14), Vector3(0.36, 0.0, 0.0), frame_material)
+		_box(entrance_frame, Vector3(0.81, 0.10, 0.14), Vector3(0.0, 1.43, 0.0), frame_material)
+		var facade_sign := Node3D.new()
+		facade_sign.name = "BlockFacadeSign"
+		facade_sign.position = Vector3(0.0, 3.35, -1.98)
+		building.add_child(facade_sign)
+		var sign_label := Label3D.new()
+		sign_label.name = "ZoneBuildingSign"
+		sign_label.text = "RESIDENCIAL  " + zone_id.to_upper()
+		sign_label.font_size = 32
+		sign_label.outline_size = 6
+		sign_label.modulate = tint.lightened(0.35)
+		facade_sign.add_child(sign_label)
+		var entrance_canopy := Node3D.new()
+		entrance_canopy.name = "BlockEntranceCanopy"
+		entrance_canopy.position = Vector3(0.0, 2.90, -2.12)
+		building.add_child(entrance_canopy)
+		_box(entrance_canopy, Vector3(4.75, 0.12, 0.78), Vector3.ZERO, frame_material)
+		_box(entrance_canopy, Vector3(4.75, 0.045, 0.08), Vector3(0.0, -0.07, -0.34), _mat(tint, 0.18, 0.52))
+		for unit_index in range(2):
+			var ac_unit := Node3D.new()
+			ac_unit.name = "BlockACUnit_%02d" % (unit_index + 1)
+			ac_unit.position = Vector3(-1.55 if unit_index == 0 else 1.55, 5.45, 0.0)
+			building.add_child(ac_unit)
+			var ac_material := _mat(Color(0.20, 0.24, 0.29), 0.48, 0.46)
+			_box(ac_unit, Vector3(0.72, 0.48, 0.38), Vector3.ZERO, ac_material)
+			for vent_index in range(4):
+				_box(ac_unit, Vector3(0.48, 0.025, 0.025), Vector3(0.0, -0.12 + vent_index * 0.08, -0.205), frame_material)
+		# O colisor físico permanece como irmão do edifício para preservar as
+		# coordenadas e os grupos já consumidos pelos testes de interseção.
+		var collision_anchor := Node3D.new()
+		collision_anchor.name = building.name + "_Collision"
+		collision_anchor.set_meta("external_collision_body", collision_anchor.name)
+		building.add_child(collision_anchor)
 		var collision_body := StaticBody3D.new()
 		collision_body.name = building.name + "_Collision"
 		collision_body.position = positions[index] + Vector3(0.0, collision_size.y * 0.5, 0.0)
