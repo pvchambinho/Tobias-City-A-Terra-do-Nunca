@@ -82,7 +82,7 @@ func _initialize() -> void:
 		"res://scripts/player_combat.gd",
 		"res://art/characters/player/player.glb",
 		"res://scripts/mobile_controls.gd",
-		"res://scripts/modxambex_menu.gd",
+		"res://scripts/tobias_city_assist_menu.gd",
 		"res://scripts/game_hud.gd",
 		"res://art/environment/home/home_furniture.glb"
 	]

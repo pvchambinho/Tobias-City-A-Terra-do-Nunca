@@ -327,20 +327,20 @@ func _run() -> void:
 	if SaveManager.get_inventory_quantity("scrap") != 2 or int(SaveManager.get_home_storage()[0].get("quantity", 0)) != 1:
 		_fail("transferência inválida modificou o estado persistido do armazenamento.")
 		return
-	var mod_menu := home.get_node_or_null("ModXambexMenu")
+	var mod_menu := home.get_node_or_null("TobiasCityAssistMenu")
 	if mod_menu == null:
-		_fail("Menu flutuante ModXambex não foi instanciado no interior.")
+		_fail("Menu flutuante Tobias City Assist não foi instanciado no interior.")
 		return
 	SaveManager.new_game()
 	mod_menu.call("_emergency_credits")
 	mod_menu.call("_emergency_hypercoins")
 	mod_menu.call("_emergency_angel_tokens")
 	if int(SaveManager.state["player"].get("credits", 0)) != 1000250 or int(SaveManager.state["player"].get("hypercoins", 0)) != 10000 or int(SaveManager.state["player"].get("angel_tokens", 0)) != 10000:
-		_fail("menu ModXambex não aplicou os três auxílios de moeda.")
+		_fail("menu Tobias City Assist não aplicou os três auxílios de moeda.")
 		return
 	mod_menu.call("_toggle_assistance")
-	if bool(SaveManager.state["modxambex"].get("assist_enabled", true)):
-		_fail("menu ModXambex não desativou a assistência.")
+	if bool(SaveManager.state["tobias_city_assist"].get("assist_enabled", true)):
+		_fail("menu Tobias City Assist não desativou a assistência.")
 		return
 	mod_menu.call("_emergency_credits")
 	if int(SaveManager.state["player"].get("credits", 0)) != 1000250 or int(SaveManager.state["player"].get("hypercoins", 0)) != 10000 or int(SaveManager.state["player"].get("angel_tokens", 0)) != 10000:
@@ -583,7 +583,7 @@ func _run() -> void:
 	await get_tree().process_frame
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.json"))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.bak"))
-	print("HOME_SCENE_OK: original furniture meshes, 13 furniture colliders, player, portal, storage, ModXambex menu and camera instantiated.")
+	print("HOME_SCENE_OK: original furniture meshes, 13 furniture colliders, player, portal, storage, Tobias City Assist menu and camera instantiated.")
 	get_tree().quit(0)
 
 func _fail(message: String) -> void:

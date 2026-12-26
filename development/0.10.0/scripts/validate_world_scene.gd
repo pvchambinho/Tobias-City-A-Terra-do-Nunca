@@ -328,9 +328,9 @@ func _run() -> void:
 			return
 	# A cena Android precisa expor controles táteis reais ligados às Input Actions.
 	mobile_controls = world.get_node_or_null("MobileControls")
-	var modxambex_menu := world.get_node_or_null("ModXambexMenu")
-	if mobile_controls == null or modxambex_menu == null:
-		_fail("Controles móveis ou menu ModXambex não foram instanciados.")
+	var tobias_city_assist_menu := world.get_node_or_null("TobiasCityAssistMenu")
+	if mobile_controls == null or tobias_city_assist_menu == null:
+		_fail("Controles móveis ou menu Tobias City Assist não foram instanciados.")
 		return
 	joystick = mobile_controls.find_child("MovementJoystick", true, false)
 	var interact_touch := mobile_controls.find_child("InteractButton", true, false) as Button
@@ -437,34 +437,34 @@ func _run() -> void:
 	if Input.is_action_pressed("attack"):
 		_fail("Botão tátil de ataque não libera a Input Action attack.")
 		return
-	var mod_toggle := modxambex_menu.find_child("ModXambexToggle", true, false) as Button
-	var mod_panel := modxambex_menu.find_child("ModXambexPanel", true, false) as PanelContainer
+	var mod_toggle := tobias_city_assist_menu.find_child("TobiasCityAssistToggle", true, false) as Button
+	var mod_panel := tobias_city_assist_menu.find_child("TobiasCityAssistPanel", true, false) as PanelContainer
 	if mod_toggle == null or mod_panel == null or mod_panel.visible:
-		_fail("Menu flutuante ModXambex não iniciou fechado e acessível.")
+		_fail("Menu flutuante Tobias City Assist não iniciou fechado e acessível.")
 		return
 	mod_toggle.pressed.emit()
 	if not mod_panel.visible:
-		_fail("Botão flutuante ModXambex não abre o painel.")
+		_fail("Botão flutuante Tobias City Assist não abre o painel.")
 		return
 	mod_toggle.pressed.emit()
 	if mod_panel.visible:
-		_fail("Botão flutuante ModXambex não fecha o painel.")
+		_fail("Botão flutuante Tobias City Assist não fecha o painel.")
 		return
 	mod_toggle.pressed.emit()
-	var audio_sliders := modxambex_menu.find_children("Audio*Volume", "HSlider", true, false)
+	var audio_sliders := tobias_city_assist_menu.find_children("Audio*Volume", "HSlider", true, false)
 	if audio_sliders.size() != 4:
-		_fail("O menu ModXambex precisa expor os quatro controles independentes de áudio.")
+		_fail("O menu Tobias City Assist precisa expor os quatro controles independentes de áudio.")
 		return
 	for bus_slider in audio_sliders:
 		if bus_slider.min_value != 0.0 or bus_slider.max_value != 1.0 or bus_slider.step != 0.01:
 			_fail("Controle de volume com faixa ou precisão incorreta: " + bus_slider.name)
 			return
-	var music_slider := modxambex_menu.find_child("AudioMusicVolume", true, false) as HSlider
+	var music_slider := tobias_city_assist_menu.find_child("AudioMusicVolume", true, false) as HSlider
 	music_slider.value = 0.37
 	if not is_equal_approx(AudioManager.get_volume("Music"), 0.37):
 		_fail("O controle de música não atualiza o volume persistente.")
 		return
-	var music_value_label := modxambex_menu.find_child("AudioMusicValue", true, false) as Label
+	var music_value_label := tobias_city_assist_menu.find_child("AudioMusicValue", true, false) as Label
 	if music_value_label == null or music_value_label.text != "37%":
 		_fail("O indicador percentual do volume não acompanha o slider em tempo real.")
 		return
@@ -472,7 +472,7 @@ func _run() -> void:
 	if music_value_label.text != "72%":
 		_fail("O indicador percentual não atualiza ao restaurar o volume.")
 		return
-	var mute_toggle := modxambex_menu.find_child("AudioMuteToggle", true, false) as Button
+	var mute_toggle := tobias_city_assist_menu.find_child("AudioMuteToggle", true, false) as Button
 	if mute_toggle == null:
 		_fail("Botão de mute do áudio não foi encontrado.")
 		return
@@ -484,10 +484,10 @@ func _run() -> void:
 	if AudioManager.is_muted():
 		_fail("O controle de mute não restaurou o áudio.")
 		return
-	if modxambex_menu.find_child("AudioMasterVolume", true, false) == null or modxambex_menu.find_child("AudioMusicVolume", true, false) == null or modxambex_menu.find_child("AudioSFXVolume", true, false) == null or modxambex_menu.find_child("AudioUIVolume", true, false) == null:
+	if tobias_city_assist_menu.find_child("AudioMasterVolume", true, false) == null or tobias_city_assist_menu.find_child("AudioMusicVolume", true, false) == null or tobias_city_assist_menu.find_child("AudioSFXVolume", true, false) == null or tobias_city_assist_menu.find_child("AudioUIVolume", true, false) == null:
 		_fail("Controles de volume de áudio incompletos.")
 		return
-	print("WORLD_TEST_STAGE: Android touch controls and ModXambex menu validated")
+	print("WORLD_TEST_STAGE: Android touch controls and Tobias City Assist menu validated")
 	# O mundo precisa ser uma única superfície contínua com Centro e quatro zonas cardeais.
 	var regions := get_tree().get_nodes_in_group("world_regions")
 	var faction_zones := get_tree().get_nodes_in_group("world_faction_zones")

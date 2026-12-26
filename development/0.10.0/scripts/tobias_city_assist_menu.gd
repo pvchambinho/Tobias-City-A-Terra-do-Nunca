@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Menu flutuante ModXambex. Assistência é opcional e não bloqueia progressão.
+## Menu flutuante Tobias City Assist. Assistência é opcional e não bloqueia progressão.
 
 var panel: PanelContainer
 var status_label: Label
@@ -16,7 +16,7 @@ func _ready() -> void:
 
 func _build_ui() -> void:
 	var toggle := Button.new()
-	toggle.name = "ModXambexToggle"
+	toggle.name = "TobiasCityAssistToggle"
 	toggle.text = "MX"
 	toggle.custom_minimum_size = Vector2(64, 54)
 	toggle.anchor_left = 1.0
@@ -32,7 +32,7 @@ func _build_ui() -> void:
 	add_child(toggle)
 
 	panel = PanelContainer.new()
-	panel.name = "ModXambexPanel"
+	panel.name = "TobiasCityAssistPanel"
 	panel.anchor_left = 1.0
 	panel.anchor_right = 1.0
 	panel.anchor_top = 0.0
@@ -53,7 +53,7 @@ func _build_ui() -> void:
 	margin.add_child(stack)
 
 	var title := Label.new()
-	title.text = "MODXAMBEX // ASSISTÊNCIA"
+	title.text = "TOBIAS CITY // ASSISTÊNCIA"
 	title.add_theme_color_override("font_color", Color(0.55, 0.94, 1.0))
 	title.add_theme_font_size_override("font_size", 17)
 	stack.add_child(title)
@@ -165,18 +165,18 @@ func _toggle_panel() -> void:
 func _refresh() -> void:
 	if not is_instance_valid(status_label):
 		return
-	var enabled := bool(SaveManager.state.get("modxambex", {}).get("assist_enabled", true))
+	var enabled := bool(SaveManager.state.get("tobias_city_assist", {}).get("assist_enabled", true))
 	status_label.text = "ASSISTÊNCIA: " + ("ATIVADA" if enabled else "DESATIVADA") + "\nFerramentas locais opcionais."
 
 func _toggle_assistance() -> void:
-	var settings: Dictionary = SaveManager.state.get("modxambex", {})
+	var settings: Dictionary = SaveManager.state.get("tobias_city_assist", {})
 	settings["assist_enabled"] = not bool(settings.get("assist_enabled", true))
-	SaveManager.state["modxambex"] = settings
+	SaveManager.state["tobias_city_assist"] = settings
 	SaveManager.save_game()
 	_refresh()
 
 func _assistance_enabled() -> bool:
-	return bool(SaveManager.state.get("modxambex", {}).get("assist_enabled", true))
+	return bool(SaveManager.state.get("tobias_city_assist", {}).get("assist_enabled", true))
 
 
 func _grant_assistance_currency(field: String, amount: int) -> void:

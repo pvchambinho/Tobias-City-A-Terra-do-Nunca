@@ -1,4 +1,4 @@
-CYBERIKA: TOBIAS CITY — A TERRA DO NUNCA
+TOBIAS CITY — A TERRA DO NUNCA
 Pacote de desenvolvimento 0.9.3
 
 Projeto independente de RPG de ação cyberpunk isométrico, feito em Godot 4.3.

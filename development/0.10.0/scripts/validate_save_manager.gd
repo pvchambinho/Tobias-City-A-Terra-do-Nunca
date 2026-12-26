@@ -214,7 +214,23 @@ func _run() -> void:
 		return
 	DirAccess.remove_absolute(save_path)
 	DirAccess.remove_absolute(backup_path)
+	var legacy_assist_fixture: Dictionary = migrated.state.duplicate(true)
+	legacy_assist_fixture.erase("tobias_city_assist")
+	legacy_assist_fixture["modxambex"] = {"assist_enabled": false}
+	var legacy_assist_file := FileAccess.open("user://tobias_city_save.json", FileAccess.WRITE)
+	legacy_assist_file.store_string(JSON.stringify(legacy_assist_fixture))
+	legacy_assist_file.close()
 	migrated.queue_free()
+	var renamed_assist_manager: Node = manager_script.new()
+	root.add_child(renamed_assist_manager)
+	await process_frame
+	var renamed_assist: Dictionary = renamed_assist_manager.state.get("tobias_city_assist", {})
+	if bool(renamed_assist.get("assist_enabled", true)) or renamed_assist_manager.state.has("modxambex"):
+		_fail("migração da preferência legada ModXambex Assist para Tobias City Assist falhou")
+		return
+	DirAccess.remove_absolute(save_path)
+	DirAccess.remove_absolute(backup_path)
+	renamed_assist_manager.queue_free()
 
 	# Fixture in the exact flat save_schema_version format written by 0.9.3.
 	var legacy_backup_path := ProjectSettings.globalize_path("user://tobias_city_save.0.9.3.bak")
@@ -634,7 +650,7 @@ func _run() -> void:
 				DirAccess.remove_absolute(ProjectSettings.globalize_path("user://backups/" + str(backup_filename)))
 	backup_manager.queue_free()
 	print("BackupManager SHA-256 integrity, restore, tamper rejection and retention passed.")
-	print("Save manager round-trip, backup recovery, inventory transfer, v1 migration and full 0.9.3 legacy migration passed.")
+	print("Save manager round-trip, backup recovery, inventory transfer, v1 migration and full 0.9.3 legacy migration and legacy assist-key migration passed.")
 	quit(0)
 
 func _fail(message: String) -> void:

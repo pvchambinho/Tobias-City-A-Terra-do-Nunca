@@ -1,4 +1,4 @@
-Cyberika: Tobias City — versão 0.9.2 (desenvolvimento)
+Tobias City — versão 0.9.2 (desenvolvimento)
 
 Correções e melhorias desta etapa:
 - Corrigido o cálculo do ciclo semanal do Jogo do Anjo: agora a semana começa na segunda-feira do horário local do dispositivo.

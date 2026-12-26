@@ -53,4 +53,4 @@ Adicionar `interact`, `dodge` e animações específicas de armas em iterações
 
 ## Licenciamento e originalidade
 
-Criar design, malha, texturas e animações originais para Tobias City. Cyberika é referência de nível de acabamento e leitura visual, nunca fonte para copiar modelos, personagens, roupas distintivas, texturas ou arquivos de jogo.
+Criar design, malha, texturas e animações originais para Tobias City. Referências externas de gênero servem apenas para orientar nível de acabamento e leitura visual; nunca são fonte para copiar modelos, personagens, roupas distintivas, texturas ou arquivos de jogo.

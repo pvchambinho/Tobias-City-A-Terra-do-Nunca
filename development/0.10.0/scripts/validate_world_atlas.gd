@@ -38,7 +38,7 @@ func _initialize() -> void:
 		_fail("O atlas não contém um objeto JSON válido.")
 		return
 
-	if str(parsed.get("schema_version", "")) != "1.0" or str(parsed.get("project", "")) != "Cyberika: Tobias City":
+	if str(parsed.get("schema_version", "")) != "1.0" or str(parsed.get("project", "")) != "Tobias City — A Terra do Nunca":
 		_fail("Versão de esquema ou identidade do projeto divergente no atlas.")
 		return
 
