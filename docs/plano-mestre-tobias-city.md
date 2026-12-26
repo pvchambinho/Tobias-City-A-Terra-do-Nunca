@@ -184,7 +184,7 @@ A branch de produção contém uma base significativa de código, dados e cenas.
 
 - A base do mundo ainda contém graybox e módulos que precisam de acabamento artístico, variedade e inspeção visual.
 - O mapa 150×150 é uma fundação de produção, não a representação final da sede municipal.
-- A fonte territorial disponível registra 15 bairros periféricos + Centro; o escopo aprovado do jogo prevê 16 bairros periféricos + Centro. A diferença de um bairro permanece pendente de confirmação municipal.
+- A fonte UFS (2022) descreve 15 bairros e uma Zona de Expansão, listando Centro + 14 outros bairros nomeados + a Zona de Expansão (16 referências territoriais contando o Centro). O escopo de design informado para o jogo é 16 bairros periféricos + Centro; portanto, não está confirmado pela fonte atual e deve ser conciliado com a cartografia municipal antes de adicionar qualquer bairro ao JSON do mundo. Fonte: https://ri.ufs.br/bitstream/riufs/18650/2/KAROLAINE_SANTOS_SILVA.pdf
 - A campanha, diálogos, NPCs, interiores, estabelecimentos, patrulhas e conteúdo de cada zona ainda precisam de expansão e integração.
 - O Jogo do Anjo e seus rankings/metas compartilhadas são locais e simulados.
 - A migração do save 0.9.3 já tem implementação e testes por fixture, mas precisa continuar protegida e ser validada com cópias reais de saves e em Android.
