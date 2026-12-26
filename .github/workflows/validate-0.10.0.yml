@@ -18,7 +18,7 @@ on:
       - '.github/workflows/build-street-assets.yml'
       - '.github/workflows/validate-0.10.0.yml'
   pull_request:
-    branches: [ main ]
+    branches: [ main, development/0.10.1-full-gameplay-integration ]
     paths:
       - 'development/0.10.0/project.godot'
       - 'development/0.10.0/README.md'
