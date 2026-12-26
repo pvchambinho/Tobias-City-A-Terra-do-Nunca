@@ -434,6 +434,29 @@ func _run() -> void:
 		if not block_collider.position.is_equal_approx(expected_block_position):
 			_fail("Posição do colisor não acompanha a implantação do GLB: " + expected_collider_name)
 			return
+		# Cada um dos 16 módulos deve apresentar uma entrada, identificação
+		# territorial e marquise verificáveis, além do GLB e colisor já checados.
+		var entrance_frame := block_building.get_node_or_null("BlockEntranceFrame") as Node3D
+		if entrance_frame == null or entrance_frame.find_children("*", "MeshInstance3D", true, false).size() < 3:
+			_fail("Módulo de quadra sem moldura de entrada completa: " + block_building.name)
+			return
+		var facade_sign := block_building.get_node_or_null("BlockFacadeSign") as Node3D
+		var sign_label := facade_sign.get_node_or_null("ZoneBuildingSign") as Label3D if facade_sign != null else null
+		if sign_label == null or sign_label.text != "RESIDENCIAL  " + block_zone.to_upper():
+			_fail("Módulo de quadra sem identificação territorial legível: " + block_building.name)
+			return
+		var entrance_canopy := block_building.get_node_or_null("BlockEntranceCanopy") as Node3D
+		if entrance_canopy == null or entrance_canopy.find_children("*", "MeshInstance3D", true, false).size() < 2:
+			_fail("Módulo de quadra sem marquise de entrada: " + block_building.name)
+			return
+		var climate_units := block_building.find_children("BlockACUnit_*", "Node3D", true, false)
+		if climate_units.size() != 2:
+			_fail("Módulo de quadra sem as duas unidades técnicas de cobertura: " + block_building.name)
+			return
+		for climate_unit in climate_units:
+			if climate_unit.find_children("*", "MeshInstance3D", true, false).size() < 5:
+				_fail("Unidade técnica de cobertura sem corpo e grelhas: " + climate_unit.name)
+				return
 		block_counts[block_zone] = int(block_counts.get(block_zone, 0)) + 1
 	for expected_block_zone in ["zone_a", "zone_b", "zone_c", "zone_d"]:
 		if int(block_counts.get(expected_block_zone, 0)) != 4:
