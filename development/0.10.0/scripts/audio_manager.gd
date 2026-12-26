@@ -182,6 +182,10 @@ func play_portal_transition() -> void:
 	play_sfx(_make_original_sweep(260.0, 920.0, 0.34, 0.12), -5.0)
 
 
+func play_enemy_attack_warning() -> void:
+	play_sfx(_make_original_sweep(620.0, 330.0, 0.14, 0.12), -8.0)
+
+
 func _make_original_sweep(start_frequency: float, end_frequency: float, duration: float, amplitude: float) -> AudioStreamWAV:
 	var safe_duration := clampf(duration, 0.025, 1.0)
 	var frames := maxi(1, int(SAMPLE_RATE * safe_duration))
