@@ -72,7 +72,7 @@ func _run() -> void:
 
 	# Efeitos originais de combate e transição precisam gerar streams válidos
 	# e ocupar canais independentes do pool SFX.
-	for effect_method in ["play_combat_swing", "play_hit_impact", "play_portal_transition"]:
+	for effect_method in ["play_combat_swing", "play_hit_impact", "play_portal_transition", "play_enemy_attack_warning"]:
 		if not manager.has_method(effect_method):
 			_fail("efeito original ausente no AudioManager: " + effect_method)
 			return
@@ -84,8 +84,8 @@ func _run() -> void:
 			if not effect_player.stream is AudioStreamWAV or effect_player.stream.get_length() <= 0.0:
 				_fail("efeito original sem stream WAV válido")
 				return
-	if original_effect_channels != 3:
-		_fail("efeitos de combate e portal não ocuparam três canais independentes")
+	if original_effect_channels != 4:
+		_fail("efeitos de combate e portal não ocuparam quatro canais independentes")
 		return
 	for effect_player in manager.get("_sfx_players"):
 		effect_player.stop()
