@@ -71,7 +71,7 @@ func _default_state() -> Dictionary:
 			"week_history": [],
 			"searched_spots": []
 		},
-		"modxambex": {"assist_enabled": true},
+		"tobias_city_assist": {"assist_enabled": true},
 		"updated_at_unix": 0
 	}
 
@@ -175,6 +175,10 @@ func _load_from_path(path: String) -> bool:
 		return false
 	if not loaded.has("player") or not loaded["player"] is Dictionary:
 		return false
+	# Preserve the old assist preference when upgrading saves created before the rename.
+	if not loaded.has("tobias_city_assist") and loaded.get("modxambex", null) is Dictionary:
+		loaded["tobias_city_assist"] = loaded["modxambex"].duplicate(true)
+	loaded.erase("modxambex")
 	_merge_defaults(loaded, _default_state())
 	loaded["save_version"] = SAVE_VERSION
 	state = loaded
@@ -245,7 +249,7 @@ func _migrate_legacy_093(legacy: Dictionary) -> Dictionary:
 	angel["week_history"] = legacy.get("angel_week_history", []).duplicate(true) if legacy.get("angel_week_history", []) is Array else []
 	angel["searched_spots"] = legacy.get("searched_spots", []).duplicate(true) if legacy.get("searched_spots", []) is Array else []
 	migrated["angel_game"] = angel
-	migrated["modxambex"] = {"assist_enabled": bool(legacy.get("mod_assist_enabled", true))}
+	migrated["tobias_city_assist"] = {"assist_enabled": bool(legacy.get("mod_assist_enabled", true))}
 	# Keep the complete source payload for audit/recovery, including future fields.
 	migrated["legacy_0_9_3"] = legacy.duplicate(true)
 	return migrated
