@@ -108,7 +108,7 @@ jobs:
 
       - name: Export Android visual preview APK
         timeout-minutes: 15
-        run: godot --verbose --headless --path project --export-debug "Android" build/Cyberika-TobiasCity-0.10.0-visual-preview-debug.apk
+        run: godot --verbose --headless --path project --export-debug "Android" build/Tobias-City-0.10.0-visual-preview-debug.apk
 
       - name: Verify APK
         run: |
@@ -121,6 +121,6 @@ jobs:
       - name: Upload visual preview artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Cyberika-TobiasCity-0.10.0-visual-preview-Android-debug
+          name: Tobias-City-0.10.0-visual-preview-Android-debug
           path: project/build/Cyberika-TobiasCity-0.10.0-visual-preview-debug.apk
           if-no-files-found: error
