@@ -574,6 +574,7 @@ func _build_zone_block_buildings(parent: Node3D, zone_id: String, tint: Color) -
 		var collision_shape := BoxShape3D.new()
 		collision_shape.size = collision_size
 		var collision := CollisionShape3D.new()
+		collision.name = "CollisionShape3D"
 		collision.shape = collision_shape
 		collision_body.add_child(collision)
 		parent.add_child(collision_body)
