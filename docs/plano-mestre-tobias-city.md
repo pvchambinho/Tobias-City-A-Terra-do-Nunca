@@ -3,7 +3,8 @@
 
 **Documento central de direção, organização e acompanhamento da produção**  
 **Data da consolidação inicial:** 26/12/2026  
-**Repositório oficial:** https://github.com/pvchambinho/Tobias-City-A-Terra-do-Nunca  
+**Repositório oficial:** https://github.com/pvchambinho/Tobias-City-A-Terra-do-Nunca
+**Titular do projeto:** conta GitHub `pvchambinho` (conta de apoio à `danielchambinho`; não autoriza misturar projetos ou alterar repositórios da conta principal de Cyberika).  
 **Branch de produção:** `development/0.10.1-full-gameplay-integration`  
 **Projeto Godot atual:** `development/0.10.0/`  
 **Engine:** Godot 4.3  
@@ -32,7 +33,17 @@ O objetivo não é entregar apenas uma demonstração visual, uma cena bonita ou
 - Passe Premium local, salvamento, backup e recuperação da progressão.
 - HUD, minimapa, controles táteis, áudio, efeitos, desempenho e acessibilidade adequados ao Android.
 
-## 2. Identidade e limites do projeto
+## 2. Identidade, titularidade e limites entre projetos
+
+- Tobias City é o projeto principal da conta GitHub `pvchambinho`.
+- A conta `pvchambinho` apoia a conta `danielchambinho`; propriedade e autorização continuam específicas de cada repositório. Não transferir, mover, excluir ou alterar conteúdo em repositórios da conta `danielchambinho` durante o trabalho de Tobias City.
+- **ModXambex** é uma identidade histórica. Seus arquivos devem ser classificados pela origem e pelo conteúdo, não apenas pelo nome.
+- **Cyberika ModXambex / Cyberika Mod Menu** é um projeto separado, principal da conta `danielchambinho`. Não misturar seus códigos, pacotes, APKs, workflows ou documentação com Tobias City.
+- **Cyberika Local Companion** é ferramenta auxiliar do projeto Cyberika Mod Menu, não um projeto principal e não parte de Tobias City.
+- A presença de um nome histórico ModXambex no código de Tobias City não altera a identidade do jogo; preservar identificadores internos até análise de dependências.
+- O repositório contém um ZIP Android histórico chamado `Cyberika_ModXambex_Android_Project_0.3.1.zip`, cujo inventário interno é de um app Gradle/WebView com package path `com.modxambex.neondistrict`. Ele não é o projeto Godot Tobias City. Está classificado como isolado/não utilizar/não modificar até confirmação de destino pelo titular do projeto Cyberika. Ver `docs/classificacao-arquivos-historicos.md`.
+
+## 3. Identidade e limites do produto
 
 1. O produto é **Tobias City — A Terra do Nunca**. Tobias City é independente de Cyberika Mod Menu e de Cyberika Local Companion.
 2. O jogo é predominantemente offline e single-player. Ranking, rivais e metas compartilhadas do Jogo do Anjo são simulações locais; não devem ser apresentados como multiplayer ou sincronização com servidor.
@@ -45,7 +56,7 @@ O objetivo não é entregar apenas uma demonstração visual, uma cena bonita ou
 9. O ModXambex Assist permanece como recurso opcional, flutuante e reativável; não pode ser obrigatório para a progressão.
 10. Não enviar APK ou artefato ao usuário sem solicitação expressa. Avisar claramente quando uma build Android completa de teste estiver pronta.
 
-## 3. Organização oficial do repositório
+## 4. Organização oficial do repositório
 
 Repositório oficial:  
 https://github.com/pvchambinho/Tobias-City-A-Terra-do-Nunca
@@ -74,7 +85,7 @@ A organização documental deve convergir para esta lógica, preservando os arqu
 
 Não mover, renomear ou excluir diretórios do projeto Godot nesta consolidação documental. Em particular, a pasta do projeto continua chamada `development/0.10.0/` enquanto não houver uma migração técnica planejada para renomeá-la com segurança.
 
-## 4. Como os documentos devem funcionar
+## 5. Como os documentos devem funcionar
 
 ### 4.1 Documento vivo
 
@@ -109,7 +120,7 @@ Em caso de divergência, usar esta ordem:
 
 A existência de um script, cena, modelo, tela ou arquivo não prova que a funcionalidade esteja concluída. Exigir teste funcional adequado e, quando aplicável, validação visual e em aparelho.
 
-## 5. Base técnica e versões preservadas
+## 6. Base técnica e versões preservadas
 
 ### Linha de evolução
 
@@ -141,7 +152,7 @@ A branch de produção e a branch `main` estavam divergentes na comparação con
 - Projeto fonte atualmente em `development/0.10.0/`.
 - Serviços/autoloads identificados: AudioManager, SaveManager, BackupManager, EconomyManager, EquipmentManager, AngelGameManager, MissionManager e PremiumPassManager.
 
-## 6. Inventário funcional — leitura consolidada
+## 7. Inventário funcional — leitura consolidada
 
 A branch de produção contém uma base significativa de código, dados e cenas. A classificação abaixo indica fundação presente, não aceite final automático.
 
@@ -179,7 +190,7 @@ A branch de produção contém uma base significativa de código, dados e cenas.
 - A migração do save 0.9.3 já tem implementação e testes por fixture, mas precisa continuar protegida e ser validada com cópias reais de saves e em Android.
 - A prévia Android existente é uma prévia visual/debug; não equivale à build completa de gameplay.
 
-## 7. Mundo e identidade territorial
+## 8. Mundo e identidade territorial
 
 A cidade deve ser uma reimaginação cyberpunk ficcional da sede de Tobias Barreto, mantendo a geografia real como matriz espacial e cultural.
 
@@ -188,7 +199,7 @@ A cidade deve ser uma reimaginação cyberpunk ficcional da sede de Tobias Barre
 - Centro como núcleo urbano, comercial e narrativo.
 - Quatro zonas ficcionais ao redor do Centro.
 - Quatro facções principais, com duas gangues por facção: oito gangues no total.
-- Inventário de 15 bairros periféricos, além do Centro.
+- Escopo aprovado: 16 bairros periféricos + Centro. A lista acadêmica transcrita no atlas atual contém Centro + 15 bairros periféricos; há uma divergência de um bairro que precisa ser resolvida com fonte municipal antes de fechar o mapa. Não inventar o nome faltante.
 - Distribuição-alvo de bairros entre zonas somente depois da validação cartográfica e da contiguidade espacial.
 - Ruas, quadras e setores conectados; transições discretas de carregamento são permitidas, teletransporte como navegação principal não.
 - Residência do protagonista na região da Lagoa da Porta.
@@ -211,7 +222,7 @@ Antes de fechar o mapa:
 4. validar visualmente a geometria antes de criar setores jogáveis;
 5. só então distribuir zonas, facções e rotas narrativas.
 
-## 8. Sistemas e regras permanentes
+## 9. Sistemas e regras permanentes
 
 ### Salvamento e migração
 
@@ -241,7 +252,7 @@ Antes de fechar o mapa:
 
 Quando o jogador usar a entrada da loja padrão, o acesso original deve ser interceptado e encaminhado para a loja fantasma. A loja fantasma deve funcionar como substituta da loja padrão, preservando o fluxo natural de entrada e as interações esperadas, sem exigir que o jogador escolha uma entrada alternativa.
 
-## 9. Critério de entrega Android testável
+## 10. Critério de entrega Android testável
 
 A versão Android de teste só deve ser anunciada como pronta quando os pontos aplicáveis abaixo estiverem comprovados na mesma build:
 
@@ -256,7 +267,7 @@ A versão Android de teste só deve ser anunciada como pronta quando os pontos a
 
 A build gerada pelo CI não prova sozinha qualidade visual, FPS, aquecimento, memória, estabilidade prolongada, legibilidade ou funcionamento em aparelho real. A validação física deve registrar aparelho, versão Android, duração e resultados.
 
-## 10. Plano de produção por marcos
+## 11. Plano de produção por marcos
 
 O projeto avança por dependências reais, permitindo trabalho paralelo. Não usar percentuais como indicador nem como bloqueio.
 
@@ -285,7 +296,7 @@ O projeto avança por dependências reais, permitindo trabalho paralelo. Não us
 - Preparar instruções de instalação e roteiro de teste físico.
 - Avisar o usuário explicitamente quando a versão Android de teste estiver pronta; não enviar o APK sem pedido.
 
-## 11. Estado confirmado na consolidação de 26/12/2026
+## 12. Estado confirmado na consolidação de 26/12/2026
 
 - Repositório oficial identificado como `pvchambinho/Tobias-City-A-Terra-do-Nunca`.
 - Branch de produção consultada: `development/0.10.1-full-gameplay-integration`.
@@ -298,7 +309,7 @@ O projeto avança por dependências reais, permitindo trabalho paralelo. Não us
 
 **Próxima prioridade consolidada:** continuar a integração funcional e visual no branch de produção, conferir a integração dos edifícios no commit atual, manter a regressão verde e avançar para uma build Android completa de gameplay. A prévia visual não deve ser apresentada como entrega final.
 
-## 12. Referências oficiais e documentos existentes
+## 13. Referências oficiais e documentos existentes
 
 Os documentos abaixo devem ser preservados e tratados como referências ou histórico, não como planos paralelos que precisam de atualização a cada avanço:
 
@@ -322,6 +333,9 @@ Os documentos abaixo devem ser preservados e tratados como referências ou hist�
 
 ### Acervo visual
 - GitHub Release: https://github.com/pvchambinho/Tobias-City-A-Terra-do-Nunca/releases/tag/visual-references-56
+
+### Classificação de arquivos históricos
+- `docs/classificacao-arquivos-historicos.md` — identifica artefatos Tobias City e arquivos de identidade ModXambex que não devem ser confundidos com Cyberika ModXambex.
 - Catálogo: `Catalogo_Visual_Tobias_City_56_Imagens.pdf`
 - Pacote: `Tobias_City_Acervo_Visual_56_Imagens.zip`
 
@@ -336,7 +350,7 @@ Os documentos abaixo devem ser preservados e tratados como referências ou hist�
 
 ---
 
-## 13. Regras de manutenção deste Plano Mestre
+## 14. Regras de manutenção deste Plano Mestre
 
 - Atualizar somente quando houver mudança real de direção, prioridade, decisão, marco validado ou estado geral relevante.
 - Não inserir diário de commits nem listas extensas de execuções; apontar para evidências específicas quando necessário.
