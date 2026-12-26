@@ -188,6 +188,7 @@ func _physics_process(delta: float) -> void:
 		visual_root.rotation.y = lerp_angle(visual_root.rotation.y, atan2(-offset.x, -offset.z), minf(delta * 8.0, 1.0))
 		if attack_timer <= 0.0 and _has_line_of_sight_to_target():
 			attack_timer = attack_interval * float(profile.get("interval", 1.0))
+			AudioManager.play_enemy_attack_warning()
 			_play("attack")
 			if target.has_method("apply_damage"):
 				var effective_damage := maxi(1, roundi(float(attack_damage) * float(profile.get("damage", 1.0))))
