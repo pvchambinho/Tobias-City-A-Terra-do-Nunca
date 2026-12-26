@@ -62,7 +62,7 @@ jobs:
         run: |
           test -s development/0.10.0/export_presets.cfg
           grep -Fq 'name="Android"' development/0.10.0/export_presets.cfg
-          grep -Fq 'export_path="build/Cyberika-TobiasCity-0.10.0-visual-preview-debug.apk"' development/0.10.0/export_presets.cfg
+          grep -Fq 'export_path="build/Tobias-City-0.10.0-visual-preview-debug.apk"' development/0.10.0/export_presets.cfg
           grep -Fq 'package/unique_name="com.modxambex.tobiascity"' development/0.10.0/export_presets.cfg
           grep -Fq 'version/name="0.10.0-visual-preview"' development/0.10.0/export_presets.cfg
           grep -Fq 'keystore/release=""' development/0.10.0/export_presets.cfg
