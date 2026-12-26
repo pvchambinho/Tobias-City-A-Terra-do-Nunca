@@ -116,6 +116,7 @@ jobs:
           test -s development/0.10.0/art/environment/street/centro_civic_hub.glb
           test -s development/0.10.0/art/environment/street/centro_residential_gallery.glb
           test -s development/0.10.0/art/environment/street/centro_gallery_annex.glb
+          test -s development/0.10.0/art/environment/street/zone_residential_block.glb
           test -s development/0.10.0/art/environment/street/workshop_07.glb
           test -s development/0.10.0/art/environment/street/lagoa_residential.glb
           test -s development/0.10.0/art/environment/street/street_bin.glb
