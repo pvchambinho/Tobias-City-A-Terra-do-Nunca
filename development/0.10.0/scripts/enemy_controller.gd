@@ -342,6 +342,7 @@ func take_damage(amount: int, source_position: Vector3 = Vector3.ZERO) -> void:
 	if amount <= 0 or health <= 0:
 		return
 	health = maxi(0, health - amount)
+	AudioManager.play_hit_impact()
 	_update_health_label()
 	_show_damage_number(amount)
 	if health > 0:
