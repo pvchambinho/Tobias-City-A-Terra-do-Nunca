@@ -62,6 +62,7 @@ func _transition() -> void:
 		SaveManager.set_player_transform(previous_scene_id, previous_position, previous_rotation_y)
 		transition_started = false
 		return
+	AudioManager.play_portal_transition()
 	player.scene_id = destination_scene_id
 	player.global_position = destination_spawn
 	var result := get_tree().change_scene_to_file(destination_scene)
