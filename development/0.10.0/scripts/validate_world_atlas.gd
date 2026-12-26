@@ -173,19 +173,37 @@ func _initialize() -> void:
 		if point_id.is_empty() or control_ids.has(point_id):
 			_fail("Ponto de controle com ID vazio ou duplicado: " + point_id)
 			return
-		if not gang_ids_seen.has(owner_id) or not zone_by_id.has(zone_id) or between.size() != 2:
+		if not gang_ids_seen.has(owner_id) or not zone_by_id.has(zone_id) or between.size() != 2 or str(between[0]) == str(between[1]):
 			_fail("Ponto de controle com proprietário, zona ou ligação inválida: " + point_id)
 			return
 		if not gameplay_ids.has(str(between[0])) or not gameplay_ids.has(str(between[1])):
 			_fail("Ponto de controle deve conectar dois bairros de gameplay: " + point_id)
 			return
+		var zone_members: Array = zone_by_id[zone_id].get("neighborhood_ids", [])
+		if not zone_members.has(str(between[0])) or not zone_members.has(str(between[1])):
+			_fail("Ponto de controle deve conectar dois bairros da própria zona: " + point_id)
+			return
 		if str(gangs[ GANG_IDS.find(owner_id) ].get("zone_id", "")) != zone_id:
 			_fail("Ponto de controle atribuído à zona errada: " + point_id)
 			return
 		control_ids[point_id] = true
+	if control_ids.size() > 8:
+		_fail("A estrutura inicial deve conter exatamente oito pontos de controle.")
+		return
+	if control_ids.size() != 8:
+		_fail("A estrutura inicial deve conter exatamente oito pontos de controle.")
+		return
+	for zone_id in ZONE_IDS:
+		var zone_point_count := 0
+		for point in control_points:
+			if str(point.get("zone_id", "")) == zone_id:
+				zone_point_count += 1
+		if zone_point_count != 2:
+			_fail("Cada zona deve conter exatamente dois pontos de controle: " + zone_id)
+			return
 
 	var mapping_policy: Dictionary = parsed.get("mapping_policy", {})
-	if int(mapping_policy.get("gameplay_neighborhood_count", 0)) != 16 or mapping_policy.get("keep_real_cartography_separate_from_gameplay", false) != true:
+	if int(mapping_policy.get("gameplay_neighborhood_count", 0)) != 16 or mapping_policy.get("keep_real_cartography_separate_from_gameplay_slots", false) != true:
 		_fail("A política deve separar os 16 bairros de gameplay da cartografia real.")
 		return
 	if mapping_policy.get("assign_neighborhoods_only_after", "") != "verified_contiguous_cartographic_review" or mapping_policy.get("do_not_invent_road_geometry", false) != true:
