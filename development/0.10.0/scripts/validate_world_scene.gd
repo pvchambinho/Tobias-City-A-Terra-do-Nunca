@@ -275,6 +275,25 @@ func _run() -> void:
 	if zone_block_buildings.size() != 16 or zone_block_colliders.size() != 16:
 		_fail("As quatro zonas precisam de quatro edifícios de quadra, cada um com colisão própria.")
 		return
+	var required_zone_block_asset := "res://art/environment/street/zone_residential_block.glb"
+	for zone_building in zone_block_buildings:
+		if str(zone_building.get_meta("asset_path", "")) != required_zone_block_asset:
+			_fail("Quadra territorial não usa o GLB residencial original: " + zone_building.name)
+			return
+		if zone_building.find_children("*", "MeshInstance3D", true, false).is_empty():
+			_fail("Quadra territorial sem malha importada: " + zone_building.name)
+			return
+		if not zone_building.has_meta("collision_size"):
+			_fail("Quadra territorial sem envelope físico registrado: " + zone_building.name)
+			return
+	for zone_collider in zone_block_colliders:
+		var zone_shape := zone_collider.get_child(0) as CollisionShape3D if zone_collider.get_child_count() > 0 else null
+		if zone_shape == null or not zone_shape.shape is BoxShape3D:
+			_fail("Quadra territorial sem colisão retangular válida: " + zone_collider.name)
+			return
+		if not (zone_shape.shape as BoxShape3D).size.is_equal_approx(Vector3(4.59, 5.85, 3.24)):
+			_fail("Envelope físico da quadra territorial diverge do GLB escalado: " + zone_collider.name)
+			return
 	# Cada território recebe um banco e uma lixeira com colisores próprios.
 	var zone_furniture := get_tree().get_nodes_in_group("zone_public_furniture")
 	var zone_furniture_colliders := get_tree().get_nodes_in_group("zone_public_furniture_colliders")
