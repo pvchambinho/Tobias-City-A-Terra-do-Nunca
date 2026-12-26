@@ -23,7 +23,7 @@ Projeto Godot 4.3 independente para a reconstrução 3D isométrica. Esta branch
 
 - O mapa contínuo atual é um graybox territorial de 150 x 150; ainda não representa a cidade final em escala, densidade, navegação detalhada ou conteúdo completo de cada zona.
 - A arte de fachadas, residência, boate e contatos ainda requer acabamento; personagens e parte dos ambientes permanecem em graybox/protótipo.
-- As quatro zonas e oito gangues já têm representação inicial, mas os 15 bairros reais continuam sem atribuição territorial até validação cartográfica; o elenco das facções permanece draft.
+- As quatro zonas e oito gangues já têm representação inicial, mas o escopo do jogo é 16 bairros periféricos + Centro; a fonte cartográfica atualmente registrada lista 15 bairros periféricos, então um bairro adicional precisa ser confirmado antes da atribuição territorial; o elenco das facções permanece draft.
 - As interfaces de serviço atuais são protótipos funcionais de HUD; ainda faltam interações diegéticas completas, economia final, conteúdo e patrulhas definitivas por zona, campanha narrativa ampliada, interiores restantes e conclusão da integração e regressão dos sistemas planejados para a 0.10.0.
 - O Jogo do Anjo usa ranking e progresso compartilhado simulados localmente; não há multiplayer/servidor.
 - O APK atual é uma prévia visual debug, não o APK final de lançamento.
