@@ -51,6 +51,10 @@ func _run() -> void:
 	for action in ["interact", "attack", "run"]:
 		var button: Button = controls.action_buttons[action]
 		button.emit_signal("button_down")
+		var ui_audio_player := AudioManager.get_node_or_null("UiPlayer") as AudioStreamPlayer
+		if ui_audio_player == null or not ui_audio_player.stream is AudioStreamWAV or ui_audio_player.stream.get_length() <= 0.0:
+			_fail("pressionamento móvel não acionou o feedback sonoro original: " + action)
+			return
 		if not Input.is_action_pressed(action):
 			_fail("pressionamento não acionou a ação: " + action)
 			return
