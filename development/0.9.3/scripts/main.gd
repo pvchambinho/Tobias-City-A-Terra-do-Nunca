@@ -1,6 +1,6 @@
 extends Node2D
 
-# Cyberika: Tobias City — núcleo RPG 0.9.3 — Jogo do Anjo e Mod Menu
+# Tobias City — A Terra do Nunca — núcleo RPG 0.9.3 — Jogo do Anjo e Mod Menu
 const TILE_W := 96.0
 const TILE_H := 48.0
 const MAP_W := 22
