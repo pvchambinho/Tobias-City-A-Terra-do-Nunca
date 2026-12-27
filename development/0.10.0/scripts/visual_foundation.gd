@@ -25,6 +25,7 @@ func _ready() -> void:
 	_spawn_zone_gangs()
 	_build_contacts()
 	_build_home_entry_portal()
+	_build_centro_gallery_entry()
 	_build_angel_club_entry()
 	_build_camera()
 	_build_hud()
@@ -148,11 +149,13 @@ func _build_street() -> void:
 	_build_crossing_signals()
 	_build_sidewalk_tactile_pavings()
 
-	_build_building_asset("res://art/environment/street/workshop_07.glb", Vector3(-10.0, 0.0, -14.0), Vector3(0.95, 1.0, 0.95), 0.0, Vector3(10.5, 9.2, 6.4))
-	_build_building_asset("res://art/environment/street/lagus_market.glb", Vector3(2.0, 0.0, -14.0), Vector3(1.0, 1.0, 1.0), 0.0, Vector3(10.0, 8.5, 6.2))
+	_build_building_asset("res://art/environment/street/centro_civic_hub.glb", Vector3(-10.0, 0.0, -14.0), Vector3(0.95, 1.0, 0.95), 0.0, Vector3(10.5, 9.2, 6.4))
+	_build_building_asset("res://art/environment/street/centro_commercial.glb", Vector3(2.0, 0.0, -14.0), Vector3(1.0, 1.0, 1.0), 0.0, Vector3(10.0, 8.5, 6.2))
 	_build_building_asset("res://art/environment/street/lagoa_residential.glb", Vector3(13.0, 0.0, -14.0), Vector3(0.9, 1.0, 0.9), 0.0, Vector3(9.0, 10.5, 6.0))
 	_build_building_asset("res://art/environment/street/richelieu_atelier.glb", Vector3(-8.0, 0.0, 14.0), Vector3(1.0, 1.0, 1.0), PI, Vector3(9.5, 8.2, 6.2))
-	_build_building_asset("res://art/environment/street/workshop_07.glb", Vector3(7.0, 0.0, 14.0), Vector3(1.0, 1.0, 1.0), PI, Vector3(10.5, 9.2, 6.4))
+	_build_building_asset("res://art/environment/street/centro_residential_gallery.glb", Vector3(7.0, 0.0, 14.0), Vector3(1.0, 1.0, 1.0), PI, Vector3(10.5, 9.2, 6.4))
+	# Anexo comercial ocupa o vão entre o ateliê e a galeria, sem sobrepor envelopes físicos.
+	_build_building_asset("res://art/environment/street/centro_gallery_annex.glb", Vector3(-0.75, 0.0, 14.0), Vector3(1.0, 1.0, 1.0), PI, Vector3(4.5, 9.2, 6.4))
 
 	for x in [-14.0, -4.0, 6.0, 15.0]:
 		_build_streetlight(Vector3(x, 0.0, -7.0 if int(x) % 2 == 0 else 7.0))
@@ -250,6 +253,22 @@ func _build_textile_craft_stall(parent: Node3D) -> void:
 	shape.shape = bounds
 	body.add_child(shape)
 	stall.add_child(body)
+
+	# Módulo complementar da feira: moldura frontal, testeira e iluminação de balcão.
+	var stall_facade := Node3D.new()
+	stall_facade.name = "TextileFacadeModule_Centro"
+	stall_facade.add_to_group("center_facade_modules")
+	stall_facade.set_meta("facade_type", "textile_market")
+	stall.add_child(stall_facade)
+	_box(stall_facade, Vector3(3.34, 0.16, 0.18), Vector3(0.0, 2.84, 1.12), timber).name = "TextileFacadeHeader"
+	_box(stall_facade, Vector3(3.12, 0.06, 0.08), Vector3(0.0, 2.94, 1.22), warm).name = "TextileFacadeLight"
+	for x in [-1.62, 1.62]:
+		_box(stall_facade, Vector3(0.12, 2.55, 0.12), Vector3(x, 1.28, 1.10), timber)
+	for sample_index in range(4):
+		var sample_frame := _box(stall_facade, Vector3(0.56, 0.68, 0.055), Vector3(-1.05 + float(sample_index) * 0.70, 1.62, 1.16), cream)
+		sample_frame.name = "TextileFacadeSampleFrame_%02d" % (sample_index + 1)
+		_box(stall_facade, Vector3(0.42, 0.52, 0.025), Vector3(-1.05 + float(sample_index) * 0.70, 1.62, 1.205), [indigo, terracotta, cream, glass][sample_index])
+	stall_facade.set_meta("visual_only", true)
 
 func _build_pedestrian_crossings(stripe_material: Material) -> void:
 	# Duas faixas de pedestres conectam os passeios ao eixo comercial central.
@@ -354,6 +373,7 @@ func _build_continuous_world() -> void:
 	center.add_to_group("world_region_center")
 	add_child(center)
 	_box(center, Vector3(28.0, 0.06, 28.0), Vector3(0.0, 0.02, 0.0), center_material)
+	_build_center_paving_modules(center)
 	_add_region_label(center, "CENTRO", "NÚCLEO COMERCIAL // HUB CENTRAL", Color(0.55, 0.88, 1.0))
 	_build_civic_plaza(center)
 	_build_textile_craft_stall(center)
@@ -475,76 +495,89 @@ func _spawn_zone_gangs() -> void:
 
 
 func _build_zone_block_buildings(parent: Node3D, zone_id: String, tint: Color) -> void:
-	# Pequenas quadras habitadas ampliam a densidade arquitetônica para além dos
-	# dois marcos centrais de cada território, preservando o corredor de entrada.
-	var shell := _mat(Color(0.075, 0.09, 0.12), 0.12, 0.88)
-	var trim := _mat(Color(0.19, 0.23, 0.27), 0.68, 0.38)
-	var glass := _mat(Color(0.018, 0.11, 0.15), 0.58, 0.2, tint * 0.16)
-	var glow := _mat(tint.lightened(0.12), 0.24, 0.28, tint * 0.78)
-	var warm := _mat(Color(0.82, 0.48, 0.22), 0.12, 0.42, Color(0.42, 0.16, 0.035))
-	var vent_dark := _mat(Color(0.025, 0.035, 0.055), 0.52, 0.48)
+	# Quatro edifícios originais por território substituem a geometria procedural.
+	# Mantemos os pontos de implantação e colisores individuais para não alterar
+	# corredores, mobiliário, rotas ou interações existentes.
+	var asset_path := "res://art/environment/street/zone_residential_block.glb"
+	var packed: PackedScene = load(asset_path)
+	if packed == null:
+		push_error("Módulo residencial territorial não foi importado: " + asset_path)
+		return
 	var positions := [
 		Vector3(-12.0, 0.0, -13.0),
 		Vector3(12.0, 0.0, -13.0),
 		Vector3(-12.0, 0.0, 13.0),
 		Vector3(12.0, 0.0, 13.0)
 	]
+	var asset_scale := Vector3(0.90, 0.90, 0.90)
+	var collision_size := Vector3(5.1, 6.5, 3.6) * asset_scale
 	for index in range(positions.size()):
-		var building := Node3D.new()
+		var building := packed.instantiate() as Node3D
 		building.name = "ZoneBlockBuilding_%s_%02d" % [zone_id, index + 1]
 		building.position = positions[index]
+		building.scale = asset_scale
+		building.rotation.y = PI if index % 2 == 1 else 0.0
 		building.add_to_group("zone_block_buildings")
 		building.set_meta("zone_id", zone_id)
 		building.set_meta("block_index", index + 1)
+		building.set_meta("asset_path", asset_path)
+		building.set_meta("collision_size", collision_size)
 		parent.add_child(building)
-		var width := 4.6 + float(index % 2) * 0.5
-		var depth := 3.6
-		var height := 4.8 + float((index + (1 if zone_id == "zone_c" else 0)) % 3) * 0.85
-		_box(building, Vector3(width, height, depth), Vector3(0.0, height * 0.5, 0.0), shell)
-		_box(building, Vector3(width + 0.22, 0.16, depth + 0.22), Vector3(0.0, height + 0.08, 0.0), trim)
-		_box(building, Vector3(width * 0.82, 0.10, 0.12), Vector3(0.0, height * 0.48, depth * 0.5 + 0.075), glow)
-		for window_index in range(2):
-			var window_x := -width * 0.27 if window_index == 0 else width * 0.27
-			_box(building, Vector3(0.92, 1.05, 0.08), Vector3(window_x, height * 0.68, depth * 0.5 + 0.055), glass)
-			_box(building, Vector3(1.02, 0.075, 0.12), Vector3(window_x, height * 0.68 - 0.56, depth * 0.5 + 0.10), trim)
-		var entrance := _box(building, Vector3(0.82, 1.72, 0.09), Vector3(0.0, 0.88, depth * 0.5 + 0.06), trim)
-		entrance.name = "BlockEntranceFrame"
-		_box(building, Vector3(0.62, 1.48, 0.055), Vector3(0.0, 0.84, depth * 0.5 + 0.12), glass)
-		# Marquise, montantes e unidades de climatização dão escala de rua às quadras.
-		var canopy := _box(building, Vector3(width * 0.48, 0.14, 0.78), Vector3(0.0, 1.92, depth * 0.5 + 0.38), glow)
-		canopy.name = "BlockEntranceCanopy"
-		for support_x in [-width * 0.21, width * 0.21]:
-			_box(building, Vector3(0.075, 0.58, 0.075), Vector3(support_x, 1.62, depth * 0.5 + 0.64), trim)
-		for ac_index in range(2):
-			var ac_window_x := -width * 0.27 if ac_index == 0 else width * 0.27
-			var ac_unit := _box(building, Vector3(0.54, 0.30, 0.34), Vector3(ac_window_x, height * 0.49, depth * 0.5 + 0.19), trim)
-			ac_unit.name = "BlockACUnit_%02d" % (ac_index + 1)
-			for vent_index in range(3):
-				_box(building, Vector3(0.38, 0.025, 0.035), Vector3(ac_window_x, height * 0.49 - 0.075 + float(vent_index) * 0.075, depth * 0.5 + 0.37), vent_dark)
-		_box(building, Vector3(width * 0.72, 0.08, 0.24), Vector3(0.0, height + 0.25, 0.0), glow)
-		var sign := Label3D.new()
-		sign.name = "BlockFacadeSign"
-		sign.text = ["MÓDULO 01", "SERVIÇOS", "MORADIA", "OFICINA"][index]
-		sign.font_size = 11
-		sign.pixel_size = 0.006
-		sign.position = Vector3(0.0, height - 0.45, depth * 0.5 + 0.14)
-		sign.modulate = tint.lightened(0.28)
-		sign.outline_size = 4
-		building.add_child(sign)
-		# Caixas técnicas e dutos curtos variam a silhueta dos telhados.
-		_box(building, Vector3(0.82, 0.52, 0.72), Vector3(width * 0.28, height + 0.40, -0.55), trim)
-		_box(building, Vector3(0.12, 0.68, 0.12), Vector3(-width * 0.30, height + 0.40, -0.55), warm)
+		# Nós semânticos explícitos permitem validar entrada, identificação,
+		# marquise e climatização em cada uma das 16 fachadas instanciadas.
+		var entrance_frame := Node3D.new()
+		entrance_frame.name = "BlockEntranceFrame"
+		entrance_frame.position = Vector3(1.78, 1.48, -1.90)
+		building.add_child(entrance_frame)
+		var frame_material := _mat(Color(0.12, 0.19, 0.25), 0.72, 0.28)
+		_box(entrance_frame, Vector3(0.09, 2.96, 0.14), Vector3(-0.36, 0.0, 0.0), frame_material)
+		_box(entrance_frame, Vector3(0.09, 2.96, 0.14), Vector3(0.36, 0.0, 0.0), frame_material)
+		_box(entrance_frame, Vector3(0.81, 0.10, 0.14), Vector3(0.0, 1.43, 0.0), frame_material)
+		var facade_sign := Node3D.new()
+		facade_sign.name = "BlockFacadeSign"
+		facade_sign.position = Vector3(0.0, 3.35, -1.98)
+		building.add_child(facade_sign)
+		var sign_label := Label3D.new()
+		sign_label.name = "ZoneBuildingSign"
+		sign_label.text = "RESIDENCIAL  " + zone_id.to_upper()
+		sign_label.font_size = 32
+		sign_label.outline_size = 6
+		sign_label.modulate = tint.lightened(0.35)
+		facade_sign.add_child(sign_label)
+		var entrance_canopy := Node3D.new()
+		entrance_canopy.name = "BlockEntranceCanopy"
+		entrance_canopy.position = Vector3(0.0, 2.90, -2.12)
+		building.add_child(entrance_canopy)
+		_box(entrance_canopy, Vector3(4.75, 0.12, 0.78), Vector3.ZERO, frame_material)
+		_box(entrance_canopy, Vector3(4.75, 0.045, 0.08), Vector3(0.0, -0.07, -0.34), _mat(tint, 0.18, 0.52))
+		for unit_index in range(2):
+			var ac_unit := Node3D.new()
+			ac_unit.name = "BlockACUnit_%02d" % (unit_index + 1)
+			ac_unit.position = Vector3(-1.55 if unit_index == 0 else 1.55, 5.45, 0.0)
+			building.add_child(ac_unit)
+			var ac_material := _mat(Color(0.20, 0.24, 0.29), 0.48, 0.46)
+			_box(ac_unit, Vector3(0.72, 0.48, 0.38), Vector3.ZERO, ac_material)
+			for vent_index in range(4):
+				_box(ac_unit, Vector3(0.48, 0.025, 0.025), Vector3(0.0, -0.12 + vent_index * 0.08, -0.205), frame_material)
+		# O colisor físico permanece como irmão do edifício para preservar as
+		# coordenadas e os grupos já consumidos pelos testes de interseção.
+		var collision_anchor := Node3D.new()
+		collision_anchor.name = building.name + "_Collision"
+		collision_anchor.set_meta("external_collision_body", collision_anchor.name)
+		building.add_child(collision_anchor)
 		var collision_body := StaticBody3D.new()
 		collision_body.name = building.name + "_Collision"
-		collision_body.position = Vector3(0.0, height * 0.5, 0.0)
+		collision_body.position = positions[index] + Vector3(0.0, collision_size.y * 0.5, 0.0)
 		collision_body.add_to_group("zone_block_building_colliders")
+		collision_body.set_meta("zone_id", zone_id)
+		collision_body.set_meta("asset_path", asset_path)
 		var collision_shape := BoxShape3D.new()
-		collision_shape.size = Vector3(width, height, depth)
+		collision_shape.size = collision_size
 		var collision := CollisionShape3D.new()
+		collision.name = "CollisionShape3D"
 		collision.shape = collision_shape
 		collision_body.add_child(collision)
-		building.add_child(collision_body)
-
+		parent.add_child(collision_body)
 
 
 func _build_zone_public_furniture(parent: Node3D, zone_id: String, tint: Color) -> void:
@@ -961,6 +994,34 @@ func _add_region_label(parent: Node3D, heading: String, detail: String, tint: Co
 	label.outline_size = 10
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	parent.add_child(label)
+
+
+func _build_center_paving_modules(parent: Node3D) -> void:
+	# Primeiro conjunto de substituição do piso graybox do Centro: módulos
+	# de pavimentação urbana com juntas, bordas e orientação visual consistente.
+	# A colisão contínua original permanece intacta para não alterar o gameplay.
+	var stone_a := _mat(Color(0.22, 0.25, 0.29), 0.08, 0.92)
+	var stone_b := _mat(Color(0.16, 0.19, 0.23), 0.10, 0.9)
+	var seam := _mat(Color(0.055, 0.075, 0.095), 0.18, 0.82)
+	var module_index := 0
+	var paving := Node3D.new()
+	paving.name = "CenterPavingModules"
+	paving.add_to_group("center_paving_modules_root")
+	parent.add_child(paving)
+	for row in range(4):
+		for column in range(4):
+			module_index += 1
+			var tile := Node3D.new()
+			tile.name = "CenterPavingModule_%02d" % module_index
+			tile.position = Vector3(-10.5 + float(column) * 7.0, 0.0, -10.5 + float(row) * 7.0)
+			tile.add_to_group("center_paving_modules")
+			tile.set_meta("module_index", module_index)
+			paving.add_child(tile)
+			_box(tile, Vector3(6.82, 0.035, 6.82), Vector3(0.0, 0.067, 0.0), stone_a if (row + column) % 2 == 0 else stone_b)
+			_box(tile, Vector3(6.84, 0.018, 0.055), Vector3(0.0, 0.094, -3.39), seam)
+			_box(tile, Vector3(6.84, 0.018, 0.055), Vector3(0.0, 0.094, 3.39), seam)
+			_box(tile, Vector3(0.055, 0.018, 6.84), Vector3(-3.39, 0.094, 0.0), seam)
+			_box(tile, Vector3(0.055, 0.018, 6.84), Vector3(3.39, 0.094, 0.0), seam)
 
 
 func _build_civic_plaza(parent: Node3D) -> void:
@@ -1555,6 +1616,8 @@ func _build_building_asset(asset_path: String, origin: Vector3, asset_scale: Vec
 	var building: Node3D = packed.instantiate()
 	building.name = asset_path.get_file().replace(".glb", "") + "_" + str(get_child_count())
 	building.add_to_group("street_buildings")
+	building.set_meta("asset_path", asset_path)
+	building.set_meta("collision_size", collision_size * asset_scale)
 	building.position = origin
 	building.scale = asset_scale
 	building.rotation.y = facing_y
@@ -1562,6 +1625,8 @@ func _build_building_asset(asset_path: String, origin: Vector3, asset_scale: Vec
 	var building_body := StaticBody3D.new()
 	building_body.name = building.name + "_Collision"
 	building_body.add_to_group("building_colliders")
+	building_body.add_to_group("street_building_colliders")
+	building_body.set_meta("asset_path", asset_path)
 	building_body.position = origin + Vector3(0.0, collision_size.y * asset_scale.y * 0.5, 0.0)
 	var building_collision := CollisionShape3D.new()
 	var building_shape := BoxShape3D.new()
@@ -2265,3 +2330,48 @@ func _build_clinic_front(parent: Node3D) -> void:
 	shape.shape = bounds
 	body.add_child(shape)
 	clinic.add_child(body)
+
+	# Primeiro módulo de fachada autoral do Centro: molduras, vitrine lateral,
+	# grelhas técnicas, marquise de entrada e acabamento sem fechar a passagem.
+	var facade := Node3D.new()
+	facade.name = "ClinicFacadeModule_Centro"
+	facade.add_to_group("center_facade_modules")
+	facade.set_meta("facade_type", "clinic")
+	clinic.add_child(facade)
+	_box(facade, Vector3(4.12, 0.16, 0.24), Vector3(0.0, 2.78, -1.30), frame).name = "ClinicFacadeCrown"
+	_box(facade, Vector3(4.08, 0.12, 0.22), Vector3(0.0, 0.18, -1.28), frame).name = "ClinicFacadePlinth"
+	for side_index in range(2):
+		var side_x := -1.48 if side_index == 0 else 1.48
+		_box(facade, Vector3(0.82, 1.12, 0.07), Vector3(side_x, 1.72, -1.265), glass).name = "ClinicFacadeWindow_%02d" % (side_index + 1)
+		_box(facade, Vector3(0.94, 0.08, 0.12), Vector3(side_x, 2.31, -1.22), teal)
+		_box(facade, Vector3(0.94, 0.08, 0.12), Vector3(side_x, 1.13, -1.22), teal)
+		_box(facade, Vector3(0.07, 1.28, 0.12), Vector3(side_x - 0.47, 1.72, -1.22), frame)
+		_box(facade, Vector3(0.07, 1.28, 0.12), Vector3(side_x + 0.47, 1.72, -1.22), frame)
+		var service_vent := _box(facade, Vector3(0.62, 0.34, 0.30), Vector3(side_x, 2.52, -0.82), frame)
+		service_vent.name = "ClinicFacadeVent_%02d" % (side_index + 1)
+		for vent_line in range(4):
+			_box(facade, Vector3(0.48, 0.025, 0.035), Vector3(side_x, 2.40 + float(vent_line) * 0.075, -0.64), pale)
+	_box(facade, Vector3(3.25, 0.13, 0.82), Vector3(0.0, 2.95, 1.62), frame).name = "ClinicEntranceCanopy"
+	_box(facade, Vector3(3.05, 0.055, 0.68), Vector3(0.0, 3.04, 1.62), teal).name = "ClinicCanopyLightStrip"
+	for support_x in [-1.42, 1.42]:
+		_box(facade, Vector3(0.09, 0.78, 0.10), Vector3(support_x, 2.52, 1.91), frame)
+	for edge_index in range(2):
+		_box(facade, Vector3(0.055, 2.35, 0.08), Vector3(-2.08 if edge_index == 0 else 2.08, 1.45, 1.42), teal)
+	facade.set_meta("visual_only", true)
+
+func _build_centro_gallery_entry() -> void:
+	# A entrada leva ao interior comercial; o anexo mantém acesso e colisão próprios.
+	var portal := Area3D.new()
+	portal.name = "CentroGalleryEntryPortal"
+	portal.set_script(load("res://scripts/door_portal.gd"))
+	portal.destination_scene = "res://scenes/centro_gallery_interior.tscn"
+	portal.destination_scene_id = "centro_gallery_interior"
+	portal.destination_spawn = Vector3(0.0, 0.0, -5.0)
+	portal.prompt_text = "E — ENTRAR NA GALERIA"
+	portal.position = Vector3(7.0, 0.0, 10.25)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(3.0, 2.5, 1.5)
+	collision.shape = shape
+	portal.add_child(collision)
+	add_child(portal)

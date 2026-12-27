@@ -156,7 +156,10 @@ func _build_action_button(action: String, caption: String, offset: Vector2) -> v
 	button.add_theme_color_override("font_color", Color(0.9, 0.96, 1.0))
 	button.add_theme_stylebox_override("normal", _style(BUTTON_COLOR))
 	button.add_theme_stylebox_override("pressed", _style(ACTIVE_COLOR))
-	button.button_down.connect(func() -> void: Input.action_press(action))
+	button.button_down.connect(func() -> void:
+		AudioManager.play_ui_feedback()
+		Input.action_press(action)
+	)
 	button.button_up.connect(func() -> void: Input.action_release(action))
 	add_child(button)
 

@@ -38,6 +38,12 @@ jobs:
           test -s project/project.godot
           test -s project/export_presets.cfg
           test -s project/scenes/visual_foundation.tscn
+          test -s project/scenes/centro_gallery_interior.tscn
+          test -s project/scripts/centro_gallery_interior.gd
+          test -s project/art/environment/street/centro_gallery_annex.glb
+          test -s project/art/environment/street/zone_residential_block.glb
+          test -s project/scripts/validate_portal_transition.gd
+          grep -Fq 'var player := player_nodes[0] as CharacterBody3D' project/scripts/validate_world_scene.gd
           # Match the proven Android texture import setting used by 0.9.3.
           if ! grep -q '^textures/vram_compression/import_etc2_astc=' project/project.godot; then
             if grep -Fq '[rendering]' project/project.godot; then
@@ -102,11 +108,11 @@ jobs:
 
       - name: Export Android visual preview APK
         timeout-minutes: 15
-        run: godot --verbose --headless --path project --export-debug "Android" build/Cyberika-TobiasCity-0.10.0-visual-preview-debug.apk
+        run: godot --verbose --headless --path project --export-debug "Android" build/Tobias-City-0.10.0-visual-preview-debug.apk
 
       - name: Verify APK
         run: |
-          APK="project/build/Cyberika-TobiasCity-0.10.0-visual-preview-debug.apk"
+          APK="project/build/Tobias-City-0.10.0-visual-preview-debug.apk"
           test -s "$APK"
           unzip -t "$APK"
           /usr/lib/android-sdk/build-tools/33.0.2/apksigner verify --verbose "$APK"
@@ -115,6 +121,6 @@ jobs:
       - name: Upload visual preview artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Cyberika-TobiasCity-0.10.0-visual-preview-Android-debug
-          path: project/build/Cyberika-TobiasCity-0.10.0-visual-preview-debug.apk
+          name: Tobias-City-0.10.0-visual-preview-Android-debug
+          path: project/build/Tobias-City-0.10.0-visual-preview-debug.apk
           if-no-files-found: error

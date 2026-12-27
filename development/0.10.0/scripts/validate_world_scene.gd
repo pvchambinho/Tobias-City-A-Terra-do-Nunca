@@ -21,6 +21,12 @@ func _run() -> void:
 	# diretório de usuário isolado e recria explicitamente um estado limpo.
 	SaveManager.save_write_blocked = false
 	SaveManager.new_game()
+	# new_game() limpa o estado de campanha criado no _ready do autoload.
+	# Recriar as missões aqui garante que a morte real do inimigo exercite
+	# a integração EnemyController -> MissionManager, e não apenas os prêmios.
+	if not MissionManager.initialize_campaign():
+		_fail("Não foi possível inicializar a campanha para o teste integrado de combate.")
+		return
 	if not SaveManager.save_game():
 		_fail("Não foi possível preparar o salvamento limpo do teste de mundo.")
 		return
@@ -52,6 +58,7 @@ func _run() -> void:
 	if player_nodes.size() != 1:
 		_fail("A cena principal precisa registrar exatamente um protagonista para os sistemas de navegação.")
 		return
+	var player := player_nodes[0] as CharacterBody3D
 	var hud_nodes := get_tree().get_nodes_in_group("game_hud")
 	if hud_nodes.size() != 1:
 		_fail("A cena principal precisa instanciar exatamente uma HUD de campanha.")
@@ -91,6 +98,18 @@ func _run() -> void:
 		_fail("O analógico virtual não libera as ações ao retornar ao centro.")
 		return
 	print("WORLD_TEST_STAGE: mobile controls and movement mapping validated")
+	# Integração física: a ação recebida do controle precisa deslocar o CharacterBody3D.
+	var movement_start: Vector3 = player.global_position
+	Input.action_press("move_right")
+	for movement_frame in range(8):
+		await get_tree().physics_frame
+	Input.action_release("move_right")
+	await get_tree().physics_frame
+	var physical_displacement := Vector2(player.global_position.x - movement_start.x, player.global_position.z - movement_start.z).length()
+	if physical_displacement < 0.05:
+		_fail("Input de movimento foi recebido, mas não deslocou fisicamente o protagonista.")
+		return
+	print("WORLD_TEST_STAGE: physical player movement validated; displacement=", physical_displacement)
 	# Exercise responsive HUD layout at a common Android portrait resolution.
 	var hud: Node = hud_nodes[0]
 	hud.call("_layout_for_viewport", Vector2(393.0, 873.0))
@@ -114,6 +133,132 @@ func _run() -> void:
 		return
 	print("WORLD_TEST_STAGE: responsive HUD validated at mobile and desktop sizes")
 	print("WORLD_TEST_STAGE: world instantiated")
+	# O Centro deve usar módulos de pavimentação próprios sem remover a colisão
+	# contínua que sustenta as rotas e os pontos de gameplay.
+	var center_paving_modules := get_tree().get_nodes_in_group("center_paving_modules")
+	var center_paving_roots := get_tree().get_nodes_in_group("center_paving_modules_root")
+	if center_paving_modules.size() != 16 or center_paving_roots.size() != 1:
+		_fail("O núcleo do Centro precisa de 16 módulos de pavimentação e um conjunto raiz.")
+		return
+	for paving_module in center_paving_modules:
+		if paving_module.find_children("*", "MeshInstance3D", true, false).size() < 5:
+			_fail("Módulo de pavimentação do Centro sem superfície e juntas visuais: " + paving_module.name)
+			return
+	var center_ground_colliders := get_tree().get_nodes_in_group("continuous_world_ground_collision")
+	if center_ground_colliders.size() != 1:
+		_fail("A substituição visual do piso do Centro não pode remover a colisão contínua do mundo.")
+		return
+	print("WORLD_TEST_STAGE: 16 center paving modules and continuous ground collision validated")
+	# Duas fachadas prioritárias do Centro recebem acabamento modular sem
+	# criar novos volumes físicos nem alterar as interações já existentes.
+	var center_facades := get_tree().get_nodes_in_group("center_facade_modules")
+	if center_facades.size() != 2:
+		_fail("O Centro precisa dos módulos de fachada da clínica e da feira têxtil.")
+		return
+	var facade_types: Dictionary = {}
+	for facade in center_facades:
+		var facade_type := str(facade.get_meta("facade_type", ""))
+		if not ["clinic", "textile_market"].has(facade_type) or facade_types.has(facade_type):
+			_fail("Módulo de fachada central com tipo inválido ou duplicado: " + facade_type)
+			return
+		if not bool(facade.get_meta("visual_only", false)):
+			_fail("Módulo de fachada central não pode alterar a colisão de gameplay.")
+			return
+		if facade.find_children("*", "MeshInstance3D", true, false).size() < 8:
+			_fail("Fachada central sem densidade mínima de detalhes: " + facade.name)
+			return
+		facade_types[facade_type] = true
+	for required_facade in ["clinic", "textile_market"]:
+		if not facade_types.has(required_facade):
+			_fail("Fachada prioritária ausente no Centro: " + required_facade)
+			return
+	print("WORLD_TEST_STAGE: clinic and textile market facade modules validated")
+
+	# Seis fachadas originais compõem a avenida central; os dois edifícios
+	# novos substituem as oficinas repetidas sem alterar posição ou volume físico.
+	var center_avenue_buildings := get_tree().get_nodes_in_group("street_buildings")
+	var center_avenue_building_colliders := get_tree().get_nodes_in_group("street_building_colliders")
+	if center_avenue_buildings.size() != 6 or center_avenue_building_colliders.size() != 6:
+		_fail("A avenida central precisa de seis edifícios originais e seis colisores correspondentes.")
+		return
+	var street_asset_paths: Dictionary = {}
+	var street_building_data: Dictionary = {}
+	for street_building in center_avenue_buildings:
+		var asset_path := str(street_building.get_meta("asset_path", ""))
+		if asset_path.is_empty() or street_asset_paths.has(asset_path):
+			_fail("Edifício da avenida sem identidade de asset ou com asset duplicado: " + street_building.name)
+			return
+		if street_building.find_children("*", "MeshInstance3D", true, false).is_empty():
+			_fail("Edifício original sem malha importada: " + asset_path)
+			return
+		if not street_building.has_meta("collision_size"):
+			_fail("Edifício original sem registro do volume físico: " + asset_path)
+			return
+		street_asset_paths[asset_path] = true
+		street_building_data[asset_path] = {
+			"origin": street_building.position,
+			"collision_size": street_building.get_meta("collision_size")
+		}
+	for required_asset in [
+		"res://art/environment/street/centro_commercial.glb",
+		"res://art/environment/street/centro_civic_hub.glb",
+		"res://art/environment/street/centro_residential_gallery.glb",
+		"res://art/environment/street/centro_gallery_annex.glb"
+	]:
+		if not street_asset_paths.has(required_asset):
+			_fail("Edifício original obrigatório ausente na avenida central: " + required_asset)
+			return
+	# Envelopes físicos dos seis edifícios não podem invadir o lote vizinho.
+	var checked_assets: Array[String] = []
+	for asset_path in street_building_data:
+		var current_origin: Vector3 = street_building_data[asset_path]["origin"]
+		var current_size: Vector3 = street_building_data[asset_path]["collision_size"]
+		for previous_path in checked_assets:
+			var previous_origin: Vector3 = street_building_data[previous_path]["origin"]
+			var previous_size: Vector3 = street_building_data[previous_path]["collision_size"]
+			var overlap_x := (current_size.x + previous_size.x) * 0.5 - absf(current_origin.x - previous_origin.x)
+			var overlap_z := (current_size.z + previous_size.z) * 0.5 - absf(current_origin.z - previous_origin.z)
+			if overlap_x > 0.05 and overlap_z > 0.05:
+				_fail("Volumes de edifícios invadem o mesmo espaço: " + previous_path + " / " + asset_path)
+				return
+		checked_assets.append(asset_path)
+	var annex_path := "res://art/environment/street/centro_gallery_annex.glb"
+	var annex_data: Dictionary = street_building_data.get(annex_path, {})
+	if annex_data.is_empty():
+		_fail("Anexo comercial da Galeria Centro não foi instanciado.")
+		return
+	var annex_origin: Vector3 = annex_data["origin"]
+	if not annex_origin.is_equal_approx(Vector3(-0.75, 0.0, 14.0)):
+		_fail("Anexo da Galeria Centro saiu do vão previsto entre o ateliê e a galeria.")
+		return
+	var annex_collision_size: Vector3 = annex_data["collision_size"]
+	if not annex_collision_size.is_equal_approx(Vector3(4.5, 9.2, 6.4)):
+		_fail("Envelope físico do anexo da Galeria Centro não corresponde ao módulo original.")
+		return
+	print("WORLD_TEST_STAGE: six original Centro buildings have non-overlapping matching collision envelopes")
+	var street_collision_assets: Dictionary = {}
+	for street_collider in center_avenue_building_colliders:
+		var collider_asset := str(street_collider.get_meta("asset_path", ""))
+		if not street_asset_paths.has(collider_asset) or street_collision_assets.has(collider_asset):
+			_fail("Colisão de edifício ausente, duplicada ou sem asset correspondente: " + collider_asset)
+			return
+		var street_shape := street_collider.get_child(0) as CollisionShape3D if street_collider.get_child_count() > 0 else null
+		if street_shape == null or not street_shape.shape is BoxShape3D:
+			_fail("Edifício da avenida sem colisão física retangular: " + collider_asset)
+			return
+		var expected_size: Vector3 = street_building_data[collider_asset]["collision_size"]
+		if not (street_shape.shape as BoxShape3D).size.is_equal_approx(expected_size):
+			_fail("Volume físico não corresponde ao envelope original do edifício: " + collider_asset)
+			return
+		var expected_body_position: Vector3 = street_building_data[collider_asset]["origin"] + Vector3(0.0, expected_size.y * 0.5, 0.0)
+		if not street_collider.position.is_equal_approx(expected_body_position):
+			_fail("Posição do colisor alterou a implantação original do edifício: " + collider_asset)
+			return
+		street_collision_assets[collider_asset] = true
+	if street_collision_assets.size() != street_asset_paths.size():
+		_fail("A correspondência entre seis fachadas e seis volumes de colisão está incompleta.")
+		return
+	print("WORLD_TEST_STAGE: six original Centro street buildings and matching collision bodies validated")
 	var street_lamps := get_tree().get_nodes_in_group("street_lamps")
 	if street_lamps.size() != 4:
 		_fail("A avenida precisa instanciar os quatro postes modulares originais.")
@@ -130,6 +275,25 @@ func _run() -> void:
 	if zone_block_buildings.size() != 16 or zone_block_colliders.size() != 16:
 		_fail("As quatro zonas precisam de quatro edifícios de quadra, cada um com colisão própria.")
 		return
+	var required_zone_block_asset := "res://art/environment/street/zone_residential_block.glb"
+	for zone_building in zone_block_buildings:
+		if str(zone_building.get_meta("asset_path", "")) != required_zone_block_asset:
+			_fail("Quadra territorial não usa o GLB residencial original: " + zone_building.name)
+			return
+		if zone_building.find_children("*", "MeshInstance3D", true, false).is_empty():
+			_fail("Quadra territorial sem malha importada: " + zone_building.name)
+			return
+		if not zone_building.has_meta("collision_size"):
+			_fail("Quadra territorial sem envelope físico registrado: " + zone_building.name)
+			return
+	for zone_collider in zone_block_colliders:
+		var zone_shape := zone_collider.get_child(0) as CollisionShape3D if zone_collider.get_child_count() > 0 else null
+		if zone_shape == null or not zone_shape.shape is BoxShape3D:
+			_fail("Quadra territorial sem colisão retangular válida: " + zone_collider.name)
+			return
+		if not (zone_shape.shape as BoxShape3D).size.is_equal_approx(Vector3(4.59, 5.85, 3.24)):
+			_fail("Envelope físico da quadra territorial diverge do GLB escalado: " + zone_collider.name)
+			return
 	# Cada território recebe um banco e uma lixeira com colisores próprios.
 	var zone_furniture := get_tree().get_nodes_in_group("zone_public_furniture")
 	var zone_furniture_colliders := get_tree().get_nodes_in_group("zone_public_furniture_colliders")
@@ -236,25 +400,46 @@ func _run() -> void:
 			_fail("Cada zona precisa de dois colisores de poste: " + collider_zone)
 			return
 	var block_counts: Dictionary = {}
+	var block_collider_by_name: Dictionary = {}
+	for block_collider in zone_block_colliders:
+		block_collider_by_name[block_collider.name] = block_collider
 	for block_building in zone_block_buildings:
 		var block_zone := str(block_building.get_meta("zone_id", ""))
 		if not ["zone_a", "zone_b", "zone_c", "zone_d"].has(block_zone):
 			_fail("Edifício de quadra associado a território desconhecido: " + block_zone)
 			return
-		if block_building.get_node_or_null("BlockEntranceFrame") == null or block_building.get_node_or_null("BlockFacadeSign") == null or block_building.get_node_or_null(block_building.name + "_Collision") == null:
-			_fail("Módulo de quadra sem entrada, identificação ou colisão: " + block_building.name)
-			return
-		if block_building.get_node_or_null("BlockEntranceCanopy") == null or block_building.get_node_or_null("BlockACUnit_01") == null or block_building.get_node_or_null("BlockACUnit_02") == null:
-			_fail("Módulo de quadra sem marquise ou unidades de climatização: " + block_building.name)
+		if str(block_building.get_meta("asset_path", "")) != required_zone_block_asset:
+			_fail("Quadra territorial não usa o GLB residencial original: " + block_building.name)
 			return
 		if block_building.find_children("*", "MeshInstance3D", true, false).size() < 9:
-			_fail("Fachada de quadra sem densidade mínima de detalhes: " + block_building.name)
+			_fail("GLB residencial sem densidade mínima de malhas: " + block_building.name)
+			return
+		var expected_collider_name := block_building.name + "_Collision"
+		var block_collider: StaticBody3D = block_collider_by_name.get(expected_collider_name) as StaticBody3D
+		if block_collider == null:
+			_fail("Quadra territorial sem colisor físico independente: " + block_building.name)
+			return
+		if str(block_collider.get_meta("asset_path", "")) != required_zone_block_asset:
+			_fail("Colisor não corresponde ao GLB residencial: " + expected_collider_name)
+			return
+		var block_shape := block_collider.get_node_or_null("CollisionShape3D") as CollisionShape3D
+		if block_shape == null or not block_shape.shape is BoxShape3D:
+			_fail("Quadra territorial sem forma de colisão retangular: " + expected_collider_name)
+			return
+		var expected_block_size := Vector3(4.59, 5.85, 3.24)
+		if not (block_shape.shape as BoxShape3D).size.is_equal_approx(expected_block_size):
+			_fail("Envelope físico da quadra territorial divergente: " + expected_collider_name)
+			return
+		var expected_block_position: Vector3 = block_building.position + Vector3(0.0, expected_block_size.y * 0.5, 0.0)
+		if not block_collider.position.is_equal_approx(expected_block_position):
+			_fail("Posição do colisor não acompanha a implantação do GLB: " + expected_collider_name)
 			return
 		block_counts[block_zone] = int(block_counts.get(block_zone, 0)) + 1
 	for expected_block_zone in ["zone_a", "zone_b", "zone_c", "zone_d"]:
 		if int(block_counts.get(expected_block_zone, 0)) != 4:
-			_fail("Cada zona precisa de quatro módulos arquitetônicos distintos: " + expected_block_zone)
+			_fail("Cada zona precisa de quatro módulos arquitetônicos originais: " + expected_block_zone)
 			return
+
 	# Duas fachadas comerciais por território devem apresentar toldo, vitrine,
 	# letreiro próprio e luz de identificação, sem depender de interação fictícia.
 	var zone_shopfronts := get_tree().get_nodes_in_group("zone_shopfronts")
@@ -437,6 +622,10 @@ func _run() -> void:
 	if Input.is_action_pressed("attack"):
 		_fail("Botão tátil de ataque não libera a Input Action attack.")
 		return
+	# Deixa o ciclo de entrada terminar antes de testar o disparo físico; os
+	# sinais sintéticos de button_down/button_up acima não devem contaminar
+	# Input.is_action_just_pressed no teste de combate.
+	await get_tree().process_frame
 	var mod_toggle := modxambex_menu.find_child("ModXambexToggle", true, false) as Button
 	var mod_panel := modxambex_menu.find_child("ModXambexPanel", true, false) as PanelContainer
 	if mod_toggle == null or mod_panel == null or mod_panel.visible:
@@ -838,8 +1027,8 @@ func _run() -> void:
 		_fail("Os limites externos da cidade precisam proteger o mapa sem bloquear as avenidas internas.")
 		return
 	var street_buildings := get_tree().get_nodes_in_group("street_buildings")
-	if street_buildings.size() != 5:
-		_fail("A rua precisa instanciar os cinco módulos arquitetônicos.")
+	if street_buildings.size() != 6:
+		_fail("A rua precisa instanciar os seis módulos arquitetônicos originais.")
 		return
 	var total_surfaces := 0
 	for building in street_buildings:
@@ -857,7 +1046,7 @@ func _run() -> void:
 				return
 			total_surfaces += mesh_instance.mesh.get_surface_count()
 	if total_surfaces < 30:
-		_fail("Os cinco edifícios não carregaram as superfícies de materiais esperadas.")
+		_fail("Os seis edifícios não carregaram as superfícies de materiais esperadas.")
 		return
 	var street_props := get_tree().get_nodes_in_group("street_props")
 	if street_props.size() != 3:
@@ -1034,9 +1223,13 @@ func _run() -> void:
 	if world.get_node_or_null("AngelClubEntryPortal") == null:
 		_fail("Downtown não oferece entrada interativa para a Boate do Anjo.")
 		return
+	var gallery_entry := world.get_node_or_null("CentroGalleryEntryPortal") as Area3D
+	if gallery_entry == null or str(gallery_entry.get("destination_scene")) != "res://scenes/centro_gallery_interior.tscn" or str(gallery_entry.get("destination_scene_id")) != "centro_gallery_interior":
+		_fail("A Galeria Centro precisa ter entrada interativa ligada ao interior comercial.")
+		return
 	var building_colliders := get_tree().get_nodes_in_group("building_colliders")
-	if building_colliders.size() != 5:
-		_fail("Os cinco edifícios modulares precisam de colisão física.")
+	if building_colliders.size() != 6:
+		_fail("Os seis edifícios modulares precisam de colisão física.")
 		return
 	var richelieu_buildings := 0
 	for building in get_tree().get_nodes_in_group("street_buildings"):
@@ -1086,7 +1279,7 @@ func _run() -> void:
 	if str(hud.call("get_region_name", Vector3.ZERO)) != "CENTRO" or str(hud.call("get_region_name", Vector3(50.0, 0.0, 0.0))) != "ZONA LESTE" or str(hud.call("get_region_name", Vector3(0.0, 0.0, -50.0))) != "ZONA NORTE":
 		_fail("HUD não identifica corretamente o Centro e as zonas cardeais.")
 		return
-	var player := world.get_node_or_null("Player")
+	# Reutiliza a referência validada no grupo player_character no início do teste.
 	var contacts := get_tree().get_nodes_in_group("street_contacts")
 	if contacts.size() != 3:
 		_fail("a rua precisa apresentar Maya, Dr. Ícaro e Razor como contatos interativos.")
@@ -1097,9 +1290,27 @@ func _run() -> void:
 	if not contact_ids.has("maya") or not contact_ids.has("dr_icaro") or not contact_ids.has("razor"):
 		_fail("os três contatos da campanha 0.9.3 não foram preservados.")
 		return
+	for contact in contacts:
+		var production_model := contact.get_node_or_null("ProductionContactModel") as Node3D
+		if production_model == null:
+			_fail("Contato sem modelo 3D original integrado: " + str(contact.get("contact_id")))
+			return
+		var production_animators := production_model.find_children("*", "AnimationPlayer", true, false)
+		if production_animators.is_empty() or not (production_animators[0] as AnimationPlayer).is_playing():
+			_fail("Contato sem animação idle ativa no modelo de produção: " + str(contact.get("contact_id")))
+			return
+		var visible_model_meshes := production_model.find_children("*", "MeshInstance3D", true, false).filter(func(node): return (node as MeshInstance3D).visible)
+		if visible_model_meshes.size() < 20:
+			_fail("Modelo de produção do contato sem malhas visíveis suficientes: " + str(contact.get("contact_id")))
+			return
 	# Os três contatos devem responder somente à proximidade do protagonista.
 	var non_player_contact_body := Node3D.new()
 	for contact in contacts:
+		# Cada contato precisa exibir o comunicador de pulso com cor de identidade.
+		for accessory in ["ContactWristTerminal", "ContactWristTerminalScreen", "ContactWristTerminalStrap"]:
+			if contact.get_node_or_null(accessory) == null:
+				_fail("Contato sem comunicador de pulso completo: " + str(contact.get("contact_id")) + " / " + accessory)
+				return
 		# A silhueta dos contatos deve incluir membros e calçados, não apenas tronco/cabeça.
 		var contact_legs := contact.find_children("ContactLeg*", "MeshInstance3D", true, false)
 		var contact_arms := contact.find_children("ContactArm*", "MeshInstance3D", true, false)
@@ -1108,6 +1319,12 @@ func _run() -> void:
 			_fail("Contato sem silhueta humana completa de braços, pernas e botas: " + str(contact.get("contact_id")))
 			return
 		# Cada rosto e uniforme precisa conter os detalhes visuais essenciais da nova camada.
+		# As referências usadas por piscadas e microexpressões devem apontar para as malhas reais.
+		for animated_face_node in ["_contact_eye_left", "_contact_eye_right", "_contact_brow_left", "_contact_brow_right", "_contact_mouth"]:
+			var animated_face_mesh := contact.get(animated_face_node) as MeshInstance3D
+			if animated_face_mesh == null or animated_face_mesh.mesh == null:
+				_fail("Animação facial sem referência válida: " + str(contact.get("contact_id")) + " / " + animated_face_node)
+				return
 		for detail_name in ["ContactHairCap", "ContactHairBack", "ContactEyeLeft", "ContactEyeRight", "ContactEyeHighlightLeft", "ContactEyeHighlightRight", "ContactNose", "ContactEarLeft", "ContactEarRight", "ContactBrowLeft", "ContactBrowRight", "ContactMouth", "ContactCollar", "ContactWaistBelt", "ContactShoulderSeam", "ContactCuffLeft", "ContactCuffRight", "ContactTrouserStripeLeft", "ContactTrouserStripeRight", "ContactNeck", "ContactShoulderPadLeft", "ContactShoulderPadRight", "ContactFrontSeam", "ContactBeltBuckle", "ContactKneeGuardLeft", "ContactKneeGuardRight", "ContactBootSoleLeft", "ContactBootSoleRight", "ContactHairFringe"]:
 			var detail_mesh := contact.get_node_or_null(detail_name) as MeshInstance3D
 			if detail_mesh == null or detail_mesh.mesh == null:
@@ -1132,6 +1349,34 @@ func _run() -> void:
 		var contact_prompt := contact.get("prompt") as Label3D
 		if contact_prompt == null or contact_prompt.name != "ContactInteractionPrompt" or contact_prompt.outline_size < 5:
 			_fail("Contato sem instrução visual de interação com contorno legível: " + str(contact.get("contact_id")))
+			return
+		# Verifica a animação procedural sem permitir deslocamento da raiz física.
+		var contact_root_before: Vector3 = contact.global_position
+		var collision_node := contact.get_node_or_null("ContactCollision") as StaticBody3D
+		if collision_node == null:
+			_fail("Contato sem corpo de colisão preservado: " + str(contact.get("contact_id")))
+			return
+		var collision_before: Vector3 = collision_node.global_position
+		contact.call("_process", 0.5)
+		var animated_head := contact.get_node_or_null("ContactHairCap") as MeshInstance3D
+		var animated_arm := contact.get_node_or_null("ContactArmLeft") as MeshInstance3D
+		if float(contact.get("_contact_idle_time")) < 0.5 or animated_head == null or animated_arm == null:
+			_fail("Ciclo de animação do contato não foi inicializado: " + str(contact.get("contact_id")))
+			return
+		if contact.global_position != contact_root_before or collision_node.global_position != collision_before:
+			_fail("Animação visual deslocou a raiz ou colisão do contato: " + str(contact.get("contact_id")))
+			return
+		if is_equal_approx(float((contact.get("_contact_torso") as MeshInstance3D).scale.y), 1.0):
+			_fail("Respiração procedural não alterou a malha visual: " + str(contact.get("contact_id")))
+			return
+		contact.set("_blink_cooldown", 0.01)
+		contact.call("_process", 0.02)
+		if float(contact.get("_blink_remaining")) <= 0.0 or not is_equal_approx(float((contact.get("_contact_eye_left") as MeshInstance3D).scale.y), 0.12):
+			_fail("Ciclo de piscada facial não foi acionado: " + str(contact.get("contact_id")))
+			return
+		contact.call("_process", 0.16)
+		if not is_equal_approx(float((contact.get("_contact_eye_left") as MeshInstance3D).scale.y), 1.0) or not is_equal_approx(float((contact.get("_contact_eye_right") as MeshInstance3D).scale.y), 1.0):
+			_fail("Olhos não retornaram ao estado aberto após a piscada: " + str(contact.get("contact_id")))
 			return
 		contact.call("_on_body_exited", player)
 		if bool(contact.get("nearby_player")) or contact_prompt.visible:
@@ -1159,7 +1404,11 @@ func _run() -> void:
 	if maya_node == null:
 		_fail("Maya não foi instanciada para validar o diálogo.")
 		return
-	maya_node.call("interact_with_contact")
+	# Aciona o mesmo fluxo de Input usado pelo botão tátil, com Maya em alcance.
+	maya_node.call("_on_body_entered", player)
+	Input.action_press("interact")
+	await get_tree().process_frame
+	Input.action_release("interact")
 	var economy_list: VBoxContainer = hud.get("economy_list")
 	var dialogue_visible := false
 	for dialogue_node in economy_list.get_children():
@@ -1168,6 +1417,9 @@ func _run() -> void:
 			break
 	if not dialogue_visible:
 		_fail("A interação real com Maya não exibiu a fala definida no contato.")
+		return
+	if not economy_services_panel_ref.visible:
+		_fail("O botão de interação não abriu o serviço de Maya pelo fluxo real do NPC.")
 		return
 	hud.call("open_contact", "maya")
 	if not economy_services_panel_ref.visible:
@@ -1270,11 +1522,29 @@ func _run() -> void:
 		_fail("Componente de combate do protagonista ausente.")
 		return
 	print("WORLD_TEST_STAGE: combat target prepared")
-	# Esta seção invoca _attack() diretamente para medir dano e recompensas.
-	# Desativa apenas o polling de Input do componente durante a medição, evitando
-	# que um just_pressed residual dos testes de controles táteis gere um segundo
-	# disparo concorrente no mesmo alvo. O acionamento tátil já foi validado acima.
+	# Percorre o caminho de entrada do botão: Input Action -> PlayerCombat -> alvo.
+	combat.set_physics_process(true)
+	combat.set("cooldown_left", 0.0)
+	# Mantém o alvo vivo durante as medições não letais; a derrota sob falha de save
+	# é testada separadamente, com um único golpe letal após armar o bloqueio.
+	raider.set("max_health", 1000)
+	raider.set("health", 1000)
+	raider.call("_update_health_label")
+	var health_before_touch_attack := int(raider.get("health"))
+	Input.action_press("attack")
+	await get_tree().physics_frame
+	Input.action_release("attack")
+	await get_tree().physics_frame
+	if int(raider.get("health")) != health_before_touch_attack - 28:
+		_fail("Botão de ataque não percorreu PlayerCombat até causar o dano esperado.")
+		return
+	print("WORLD_TEST_STAGE: attack input reached combat and damaged target")
+	# Desativa o polling apenas para as medições determinísticas de dano/recompensa abaixo.
 	combat.set_physics_process(false)
+	# O teste de toque já validou um acerto; restaurar o alvo antes da
+	# sequência determinística de disparos evita que as etapas se sobreponham.
+	raider.set("health", int(raider.get("max_health")))
+	raider.call("_update_health_label")
 	var initial_raider_health := int(raider.get("health"))
 	combat.set("cooldown_left", 0.0)
 	combat.call("_attack")
@@ -1295,14 +1565,20 @@ func _run() -> void:
 		await get_tree().physics_frame
 		combat.set("cooldown_left", 0.0)
 		combat.call("_attack")
-		var expected_health := initial_raider_health - ((hit_index + 2) * 28)
+		var expected_health := maxi(0, initial_raider_health - ((hit_index + 2) * 28))
 		if int(raider.get("health")) != expected_health:
 			_fail("Pistola falhou no disparo repetido %d: vida esperada=%d, atual=%d." % [hit_index + 2, expected_health, int(raider.get("health"))])
 			return
+	# Preparar um único golpe letal depois dos testes de dano: o bloqueio
+	# precisa estar ativo antes de take_damage chamar _defeat().
+	raider.set("health", 28)
+	raider.call("_update_health_label")
 	var before_failed_defeat: Dictionary = SaveManager.state.duplicate(true)
 	SaveManager.save_write_blocked = true
+	print("VALIDATION_SAVE_TRACE: armed save_manager_id=", SaveManager.get_instance_id(), " blocked=", SaveManager.save_write_blocked, " raider_health=", raider.get("health"))
 	combat.set("cooldown_left", 0.0)
 	combat.call("_attack")
+	print("VALIDATION_SAVE_TRACE: after_attack save_manager_id=", SaveManager.get_instance_id(), " blocked=", SaveManager.save_write_blocked, " raider_health=", raider.get("health"))
 	if int(raider.get("health")) != 1 or SaveManager.state != before_failed_defeat:
 		_fail("falha de save na derrota não reverteu recompensas nem preservou o inimigo")
 		return
@@ -1337,7 +1613,17 @@ func _run() -> void:
 	if int(player_data.get("experience", 0)) != xp_before + 35:
 		_fail("Derrotar raider não concedeu XP.")
 		return
-	print("WORLD_TEST_STAGE: combat and rewards validated")
+	var campaign_world: Dictionary = SaveManager.state.get("world", {})
+	var campaign_missions: Dictionary = campaign_world.get("missions", {})
+	var first_contact: Dictionary = campaign_missions.get("first_contact", {})
+	var first_contact_objectives: Dictionary = first_contact.get("objectives", {})
+	if not bool(first_contact.get("accepted", false)) or int(first_contact_objectives.get("raiders", 0)) != 1:
+		_fail("A derrota real do raider não avançou o objetivo Primeiro confronto pela integração de gameplay.")
+		return
+	if bool(first_contact.get("ready_to_claim", false)) or bool(first_contact.get("claimed", false)):
+		_fail("Um único raider não pode concluir nem resgatar o contrato de três eliminações.")
+		return
+	print("WORLD_TEST_STAGE: combat rewards and first-contact mission event integration validated")
 	# O Jogo do Anjo deve estar ligado a um objeto real da rua e impedir prêmio duplicado.
 	print("WORLD_TEST_STAGE: Angel search points discovered")
 	var angel_spots := get_tree().get_nodes_in_group("angel_search_spots")

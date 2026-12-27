@@ -203,6 +203,93 @@ def build_market():
             cylinder("LagusMarket | payment keypad", (key_x, front-0.31, key_z), 0.018, 0.018, AMBER, (math.radians(90), 0, 0))
     export_objects(start, OUT / "lagus_market.glb")
 
+
+def build_centro_commercial():
+    start = set(bpy.context.scene.objects)
+    # Fachada piloto do corredor comercial central: galeria de lojas com
+    # térreo envidraçado, acesso recuado, letreiro, pavimento superior e
+    # infraestrutura externa. Envelope 10 x 6.2 x 8.5 m para preservar
+    # a implantação e a colisão já usadas pelo controlador da cena.
+    w, d, h = 10.0, 6.2, 8.5
+    front = -d / 2
+    cube("CentroGaleria | structural shell", (0, 0, h/2), (w, d, h), CONCRETE)
+    cube("CentroGaleria | mineral plinth", (0, 0, 0.34), (w+0.18, d+0.16, 0.68), METAL)
+    cube("CentroGaleria | upper cornice", (0, front-0.08, 8.0), (w+0.22, 0.24, 0.30), STEEL)
+    # Três lojas independentes com esquadrias, portas e faixas de luz.
+    for i, x in enumerate([-3.15, 0.0, 3.15]):
+        window("CentroGaleria | storefront %02d" % (i+1), x, 1.85, 2.55, 2.45, front, [CYAN, MAGENTA, AMBER][i])
+        cube("CentroGaleria | shop sill %02d" % (i+1), (x, front-0.18, 0.55), (2.70, 0.22, 0.16), STEEL)
+        cube("CentroGaleria | shop sign band %02d" % (i+1), (x, front-0.15, 3.35), (2.72, 0.20, 0.34), METAL)
+        cube("CentroGaleria | sign light %02d" % (i+1), (x, front-0.27, 3.35), (2.28, 0.035, 0.055), [CYAN, MAGENTA, AMBER][i], 0.012)
+    # Recuo central de acesso com portas duplas e puxadores.
+    cube("CentroGaleria | entrance portal", (0, front-0.20, 1.55), (1.55, 0.20, 3.10), STEEL)
+    cube("CentroGaleria | entrance glazing", (0, front-0.32, 1.62), (1.28, 0.035, 2.70), GLASS)
+    for x in [-0.48, 0.48]:
+        cube("CentroGaleria | door pull", (x, front-0.37, 1.55), (0.045, 0.045, 0.78), AMBER, 0.012)
+    cube("CentroGaleria | canopy", (0, front-0.62, 3.75), (9.35, 1.15, 0.20), FABRIC)
+    for x in [-4.15, 4.15]:
+        cube("CentroGaleria | canopy support", (x, front-0.62, 3.12), (0.12, 0.14, 1.10), STEEL)
+    cube("CentroGaleria | identity sign backing", (0, front-0.16, 4.48), (7.6, 0.28, 0.92), METAL)
+    text_mesh("GALERIA CENTRO", (-3.18, front-0.34, 4.18), 0.58, CYAN, "CentroGaleria | identity lettering")
+    # Pavimento superior com janelas, floreiras e guarda-corpos.
+    for x in [-3.25, 0.0, 3.25]:
+        window("CentroGaleria | upper window", x, 6.15, 2.05, 1.65, front, CYAN)
+        cube("CentroGaleria | balcony slab", (x, front-0.48, 5.22), (2.25, 0.78, 0.16), METAL)
+        cube("CentroGaleria | balcony rail", (x, front-0.86, 5.72), (2.20, 0.08, 0.78), STEEL)
+        for post_x in [-0.98, -0.49, 0.0, 0.49, 0.98]:
+            cube("CentroGaleria | rail baluster", (x+post_x, front-0.86, 5.72), (0.035, 0.07, 0.72), STEEL, 0.008)
+        cube("CentroGaleria | planter", (x, front-0.55, 5.40), (1.10, 0.42, 0.28), FABRIC)
+        for leaf_x in [-0.35, 0.0, 0.35]:
+            cylinder("CentroGaleria | planter foliage", (x+leaf_x, front-0.55, 5.70), 0.12, 0.52, FOLIAGE)
+    # Dutos, grelhas, caixas de ar e iluminação de contorno dão leitura de edifício usado.
+    for x in [-4.55, 4.55]:
+        cylinder("CentroGaleria | drain pipe", (x, front-0.22, 4.2), 0.075, 7.8, STEEL)
+        cube("CentroGaleria | vertical neon", (x*0.96, front-0.18, 4.3), (0.065, 0.08, 5.2), MAGENTA, 0.015)
+    for x in [-3.3, 0.0, 3.3]:
+        cube("CentroGaleria | AC housing", (x, front-0.42, 7.35), (0.92, 0.48, 0.56), STEEL)
+        for vent in range(5):
+            cube("CentroGaleria | AC grille", (x-0.30+vent*0.15, front-0.68, 7.35), (0.035, 0.025, 0.34), METAL, 0.006)
+    cube("CentroGaleria | roof parapet", (0, front-0.05, h+0.20), (w+0.25, 0.32, 0.42), METAL)
+    for x in [-2.8, 2.8]:
+        cylinder("CentroGaleria | roof exhaust", (x, 0.85, h+0.68), 0.34, 0.95, STEEL)
+    cube("CentroGaleria | wayfinding blade", (4.92, front-0.68, 3.85), (0.85, 0.18, 1.05), MAGENTA)
+    text_mesh("LOJAS", (4.58, front-0.80, 3.65), 0.22, CONCRETE_LIGHT, "CentroGaleria | blade lettering")
+    export_objects(start, OUT / "centro_commercial.glb")
+
+
+def build_zone_residential_block():
+    start = set(bpy.context.scene.objects)
+    # Fachada modular original para quadras territoriais: comércio no térreo,
+    # moradia no pavimento superior e infraestrutura urbana compacta.
+    w, d, h = 5.1, 3.6, 6.5
+    front = -d / 2
+    cube("ZoneBlock | weathered concrete shell", (0, 0, h/2), (w, d, h), CONCRETE)
+    cube("ZoneBlock | stone plinth", (0, front-0.06, 0.28), (w+0.16, 0.18, 0.56), METAL)
+    # Loja térrea com vitrine, porta lateral e marquise metálica.
+    window("ZoneBlock | ground storefront", -0.45, 1.65, 2.35, 2.05, front, CYAN)
+    cube("ZoneBlock | shop door frame", (1.78, front-0.10, 1.48), (0.82, 0.18, 2.96), STEEL)
+    cube("ZoneBlock | shop door glass", (1.78, front-0.21, 1.55), (0.60, 0.04, 2.52), GLASS)
+    cube("ZoneBlock | canopy", (0, front-0.48, 2.88), (w+0.28, 0.92, 0.18), FABRIC)
+    for x in [-2.2, 2.2]:
+        cube("ZoneBlock | canopy support", (x, front-0.48, 2.35), (0.09, 0.12, 1.0), STEEL)
+    cube("ZoneBlock | storefront sign backing", (0, front-0.13, 3.35), (3.0, 0.18, 0.38), METAL)
+    cube("ZoneBlock | sign light", (0, front-0.24, 3.36), (2.55, 0.035, 0.045), AMBER, 0.01)
+    # Pavimento residencial: duas janelas com esquadrias e peitoris.
+    for x in [-1.35, 1.35]:
+        window("ZoneBlock | upper residential window", x, 5.05, 1.12, 1.35, front, MAGENTA if x < 0 else CYAN)
+        cube("ZoneBlock | planter sill", (x, front-0.22, 4.25), (1.30, 0.34, 0.12), STEEL)
+    cube("ZoneBlock | balcony rail", (0, front-0.38, 4.35), (w*0.72, 0.08, 0.08), METAL)
+    for x in [-1.75, -0.9, 0, 0.9, 1.75]:
+        cube("ZoneBlock | balcony baluster", (x, front-0.38, 4.12), (0.045, 0.08, 0.48), STEEL, 0.008)
+    # Cobertura, caixa técnica e drenagem lateral.
+    cube("ZoneBlock | roof parapet", (0, front-0.04, h+0.20), (w+0.16, 0.22, 0.40), METAL)
+    cube("ZoneBlock | rooftop service housing", (1.45, 0.55, h+0.42), (0.92, 0.88, 0.72), STEEL)
+    for z in [1.1, 2.0, 2.9, 3.8, 4.7, 5.6]:
+        cube("ZoneBlock | side ventilation", (w/2+0.04, 0.15, z), (0.08, 0.62, 0.16), STEEL, 0.012)
+    cube("ZoneBlock | facade identity strip", (-w/2+0.12, front-0.12, 4.0), (0.07, 0.08, 2.5), CYAN, 0.012)
+    export_objects(start, OUT / "zone_residential_block.glb")
+
+
 def build_workshop():
     start = set(bpy.context.scene.objects)
     w, d, h = 10.5, 6.4, 9.2
@@ -231,6 +318,149 @@ def build_workshop():
         cylinder("Workshop07 | roof exhaust", (x, 0.8, h+0.75), 0.32, 1.0, STEEL)
     cube("Workshop07 | warning stripe", (0, front-0.22, 0.9), (9.0, 0.05, 0.12), AMBER, 0.01)
     export_objects(start, OUT / "workshop_07.glb")
+
+
+def build_centro_civic_hub():
+    start = set(bpy.context.scene.objects)
+    # Edifício público/tecnológico do Centro. Mantém a caixa do antigo módulo
+    # de oficina: 10.5 m de largura, 6.4 m de profundidade e 9.2 m de altura.
+    w, d, h = 10.5, 6.4, 9.2
+    front = -d / 2
+    cube("CentroCivic | main shell", (0, 0, h/2), (w, d, h), CONCRETE)
+    cube("CentroCivic | plinth", (0, 0, 0.42), (w+0.22, d+0.18, 0.84), METAL)
+    # Two-level public service glazing, divided into readable bays.
+    for x in [-3.35, 0.0, 3.35]:
+        window("CentroCivic | lower public service bay", x, 2.05, 2.55, 2.75, front, CYAN)
+        window("CentroCivic | upper office bay", x, 6.35, 2.35, 2.05, front, MAGENTA if x == 0.0 else CYAN)
+        cube("CentroCivic | lower bay sill", (x, front-0.22, 0.62), (2.72, 0.24, 0.18), STEEL)
+        cube("CentroCivic | upper shade", (x, front-0.20, 7.55), (2.60, 0.28, 0.16), METAL)
+    # Central recessed entrance with a wide accessible threshold.
+    cube("CentroCivic | entrance frame", (0, front-0.22, 1.62), (1.75, 0.22, 3.24), STEEL)
+    cube("CentroCivic | double entrance glass", (0, front-0.36, 1.66), (1.48, 0.045, 2.86), GLASS)
+    cube("CentroCivic | entrance divider", (0, front-0.40, 1.66), (0.055, 0.05, 2.86), METAL)
+    for x in [-0.56, 0.56]:
+        cube("CentroCivic | door pull", (x, front-0.44, 1.60), (0.045, 0.055, 0.82), AMBER, 0.012)
+    cube("CentroCivic | canopy", (0, front-0.78, 3.55), (7.9, 1.15, 0.22), FABRIC)
+    for x in [-3.65, 3.65]:
+        cube("CentroCivic | canopy support", (x, front-0.78, 2.95), (0.12, 0.16, 1.1), STEEL)
+    cube("CentroCivic | sign backing", (0, front-0.18, 4.55), (7.2, 0.25, 0.92), METAL)
+    text_mesh("CENTRO  //  SERVICOS", (-3.0, front-0.34, 4.28), 0.48, CYAN, "CentroCivic | sign lettering")
+    # Horizontal floor bands, vertical service fins and wall-mounted utilities.
+    for z in [4.55, 8.55]:
+        cube("CentroCivic | facade belt", (0, front-0.12, z), (w+0.12, 0.24, 0.18), STEEL)
+    for x in [-4.8, 4.8]:
+        cube("CentroCivic | vertical light fin", (x, front-0.18, 4.6), (0.10, 0.12, 7.4), CYAN, 0.018)
+        cylinder("CentroCivic | drain pipe", (x, front-0.28, 4.2), 0.07, 8.0, STEEL)
+    for x in [-3.4, 0.0, 3.4]:
+        cube("CentroCivic | HVAC housing", (x, front-0.38, 8.0), (0.92, 0.48, 0.56), STEEL)
+        for slot in range(5):
+            cube("CentroCivic | HVAC grille", (x-0.30+slot*0.15, front-0.64, 8.0), (0.035, 0.025, 0.34), METAL, 0.006)
+    # Roof parapet and paired exhaust stacks remain inside the source envelope.
+    cube("CentroCivic | roof parapet", (0, front-0.05, h+0.16), (w+0.22, 0.30, 0.32), METAL)
+    for x in [-2.9, 2.9]:
+        cylinder("CentroCivic | roof exhaust", (x, 0.75, h+0.45), 0.28, 0.65, STEEL)
+    cube("CentroCivic | public access marker", (4.92, front-0.55, 3.75), (0.72, 0.16, 0.82), MAGENTA)
+    text_mesh("INFO", (4.65, front-0.66, 3.58), 0.22, CONCRETE_LIGHT, "CentroCivic | info marker")
+    export_objects(start, OUT / "centro_civic_hub.glb")
+
+
+def build_centro_residential_gallery():
+    start = set(bpy.context.scene.objects)
+    # Mixed-use residential gallery: active shopfront at street level and
+    # compact apartments above. Same 10.5 x 6.4 m footprint as the replaced block.
+    w, d, h = 10.5, 6.4, 8.8
+    front = -d / 2
+    cube("CentroLiving | main shell", (0, 0, h/2), (w, d, h), CONCRETE_LIGHT)
+    cube("CentroLiving | stone base", (0, 0, 0.38), (w+0.22, d+0.18, 0.76), METAL)
+    # Three ground-floor commercial bays with shutters, glazing and individual signs.
+    for index, x in enumerate([-3.35, 0.0, 3.35]):
+        window("CentroLiving | shopfront", x, 1.85, 2.45, 2.35, front, [AMBER, CYAN, MAGENTA][index])
+        cube("CentroLiving | shop sign band", (x, front-0.18, 3.30), (2.72, 0.22, 0.38), METAL)
+        cube("CentroLiving | shop sign light", (x, front-0.31, 3.30), (2.2, 0.035, 0.055), [AMBER, CYAN, MAGENTA][index], 0.012)
+        cube("CentroLiving | shop sill", (x, front-0.20, 0.52), (2.66, 0.24, 0.16), STEEL)
+        # Individual shop identity, shaded display edge and accessible threshold.
+        text_mesh(["MERCADO NEXO", "CAFE DA PRACA", "ATELIE DIGITAL"][index],
+                  (x-1.05, front-0.34, 3.18), 0.16, [AMBER, CYAN, MAGENTA][index],
+                  "CentroLiving | shop name")
+        cube("CentroLiving | shop canopy", (x, front-0.62, 3.02), (2.82, 0.82, 0.12), FABRIC)
+        cube("CentroLiving | shop canopy light", (x, front-1.04, 2.94), (2.40, 0.035, 0.035), [AMBER, CYAN, MAGENTA][index], 0.008)
+        cube("CentroLiving | shop entry threshold", (x, front-0.42, 0.12), (2.40, 0.58, 0.12), STEEL, 0.018)
+        for handle_x in [x-0.52, x+0.52]:
+            cube("CentroLiving | shop door pull", (handle_x, front-0.39, 1.55), (0.045, 0.06, 0.54), AMBER, 0.012)
+    # Separate residential entrance and shaded canopy.
+    cube("CentroLiving | residential door frame", (-4.55, front-0.20, 1.35), (1.15, 0.22, 2.7), STEEL)
+    cube("CentroLiving | residential door glass", (-4.55, front-0.34, 1.40), (0.90, 0.04, 2.35), GLASS)
+    cube("CentroLiving | residential canopy", (-4.55, front-0.68, 2.88), (1.95, 0.92, 0.18), FABRIC)
+    cube("CentroLiving | building identity sign", (0, front-0.17, 4.25), (7.1, 0.22, 0.55), METAL)
+    text_mesh("GALERIA  //  MORAR E COMPRAR", (-3.05, front-0.32, 4.08), 0.34, CYAN, "CentroLiving | sign lettering")
+    # Two upper residential levels with balconies and privacy screens.
+    for floor, z in enumerate([5.45, 7.45]):
+        for x in [-3.25, 0.0, 3.25]:
+            window("CentroLiving | apartment window", x, z, 1.75, 1.28, front, CYAN if floor == 0 else MAGENTA)
+            cube("CentroLiving | balcony slab", (x, front-0.48, z-0.78), (2.10, 0.78, 0.14), STEEL)
+            cube("CentroLiving | balcony rail top", (x, front-0.86, z-0.30), (2.08, 0.07, 0.08), METAL)
+            for post in [-0.84, -0.42, 0.0, 0.42, 0.84]:
+                cube("CentroLiving | balcony baluster", (x+post, front-0.86, z-0.54), (0.035, 0.055, 0.48), STEEL, 0.008)
+        cube("CentroLiving | floor band", (0, front-0.10, z-1.02), (w+0.1, 0.20, 0.12), METAL)
+    # Utility hardware, planters and roofline details give the building a lived-in read.
+    for x in [-4.8, 4.8]:
+        cube("CentroLiving | vertical neon trim", (x, front-0.14, 4.4), (0.08, 0.08, 7.6), MAGENTA, 0.018)
+        cylinder("CentroLiving | rain pipe", (x, front-0.25, 4.2), 0.07, 8.0, STEEL)
+    for x in [-3.4, 0.0, 3.4]:
+        cube("CentroLiving | AC unit", (x, front-0.42, 6.45), (0.72, 0.42, 0.46), STEEL)
+        for vent in range(4):
+            cube("CentroLiving | AC grille", (x-0.22+vent*0.145, front-0.66, 6.45), (0.028, 0.025, 0.28), METAL, 0.005)
+        cube("CentroLiving | planter", (x, front-0.52, 5.10), (0.86, 0.38, 0.28), FABRIC)
+        cylinder("CentroLiving | planter foliage", (x, front-0.52, 5.35), 0.16, 0.42, FOLIAGE)
+    cube("CentroLiving | roof parapet", (0, front-0.05, h+0.18), (w+0.2, 0.30, 0.36), METAL)
+    for x in [-2.6, 2.6]:
+        cylinder("CentroLiving | rooftop tank", (x, 0.78, h+0.50), 0.32, 0.78, STEEL)
+    export_objects(start, OUT / "centro_residential_gallery.glb")
+
+
+def build_centro_gallery_annex():
+    start = set(bpy.context.scene.objects)
+    # Narrow companion wing fills the existing frontage gap without overlapping
+    # the Richelieu atelier or the mixed-use gallery; both shops face the avenue.
+    w, d, h = 4.5, 6.4, 8.8
+    front = -d / 2
+    cube("CentroGalleryAnnex | main shell", (0, 0, h/2), (w, d, h), CONCRETE_LIGHT)
+    cube("CentroGalleryAnnex | reinforced base", (0, 0, 0.38), (w+0.16, d+0.16, 0.76), METAL)
+    # Two compact commercial bays frame a shared, clearly marked pedestrian entry.
+    for index, x in enumerate([-1.48, 1.48]):
+        tint = AMBER if index == 0 else CYAN
+        window("CentroGalleryAnnex | shopfront", x, 1.72, 1.18, 2.15, front, tint)
+        cube("CentroGalleryAnnex | shop sign plate", (x, front-0.18, 3.10), (1.28, 0.20, 0.34), METAL)
+        cube("CentroGalleryAnnex | shop sign glow", (x, front-0.30, 3.10), (1.02, 0.035, 0.045), tint, 0.01)
+        text_mesh("LOJA 0%d" % (index+4), (x-0.40, front-0.34, 3.02), 0.15, tint,
+                  "CentroGalleryAnnex | shop label")
+        cube("CentroGalleryAnnex | shop sill", (x, front-0.20, 0.48), (1.34, 0.22, 0.14), STEEL)
+    cube("CentroGalleryAnnex | shared entry frame", (0, front-0.18, 1.42), (0.92, 0.20, 2.84), STEEL)
+    cube("CentroGalleryAnnex | shared entry glass", (0, front-0.31, 1.48), (0.68, 0.035, 2.50), GLASS)
+    cube("CentroGalleryAnnex | entry divider", (0, front-0.34, 1.48), (0.045, 0.045, 2.50), METAL)
+    for x in [-0.27, 0.27]:
+        cube("CentroGalleryAnnex | entry pull", (x, front-0.38, 1.42), (0.035, 0.05, 0.66), AMBER, 0.01)
+    cube("CentroGalleryAnnex | shared threshold", (0, front-0.48, 0.12), (1.16, 0.72, 0.12), STEEL, 0.02)
+    cube("CentroGalleryAnnex | rain canopy", (0, front-0.68, 3.72), (4.10, 1.02, 0.16), FABRIC)
+    for x in [-1.82, 1.82]:
+        cube("CentroGalleryAnnex | canopy support", (x, front-0.68, 3.12), (0.09, 0.12, 1.18), STEEL)
+    cube("CentroGalleryAnnex | identity panel", (0, front-0.18, 4.45), (4.10, 0.22, 0.66), METAL)
+    text_mesh("GALERIA CENTRO", (-1.62, front-0.34, 4.27), 0.30, CYAN,
+              "CentroGalleryAnnex | identity lettering")
+    for x in [-1.20, 1.20]:
+        window("CentroGalleryAnnex | upper office window", x, 6.20, 1.10, 1.32, front, MAGENTA)
+        cube("CentroGalleryAnnex | upper sill", (x, front-0.22, 5.48), (1.30, 0.24, 0.12), STEEL)
+    cube("CentroGalleryAnnex | floor band", (0, front-0.10, 5.10), (w+0.12, 0.20, 0.14), METAL)
+    for x in [-2.0, 2.0]:
+        cube("CentroGalleryAnnex | vertical neon trim", (x, front-0.14, 4.35), (0.07, 0.08, 7.4), CYAN, 0.015)
+        cylinder("CentroGalleryAnnex | rain pipe", (x, front-0.24, 4.25), 0.055, 8.0, STEEL)
+    cube("CentroGalleryAnnex | roof parapet", (0, front-0.05, h+0.16), (w+0.18, 0.28, 0.32), METAL)
+    for x in [-1.15, 1.15]:
+        cube("CentroGalleryAnnex | roof service unit", (x, 0.75, h+0.34), (0.72, 0.72, 0.42), STEEL)
+        for slot in range(3):
+            cube("CentroGalleryAnnex | service grille", (x-0.20+slot*0.20, 0.36, h+0.34), (0.035, 0.025, 0.22), METAL, 0.005)
+    export_objects(start, OUT / "centro_gallery_annex.glb")
+
 
 def build_residential():
     start = set(bpy.context.scene.objects)
@@ -334,6 +564,17 @@ def build_residential():
             leaf = cube("LagoaResidential | balcony planter leaf %02d" % leaf_index,
                         (x+leaf_x, front-1.08, leaf_z), (0.11, 0.10, 0.34), FOLIAGE, 0.035)
             leaf.rotation_euler[1] = math.radians(tilt)
+
+    # Lightweight balcony sunshades add lived-in variation and stronger facade depth.
+    # They are visual-only, stay inside each balcony footprint and do not alter gameplay collision.
+    for floor_index, z in enumerate([2.0, 5.1, 8.2]):
+        for column_index, x in enumerate([-2.75, 0.0, 2.75]):
+            shade_material = FABRIC if (floor_index + column_index) % 2 == 0 else METAL
+            cube("LagoaResidential | balcony sunshade",
+                 (x, front - 0.78, z + 0.92), (1.92, 0.72, 0.10), shade_material, 0.025)
+            for support_x in [x - 0.82, x + 0.82]:
+                cube("LagoaResidential | sunshade bracket",
+                     (support_x, front - 0.48, z + 0.72), (0.07, 0.46, 0.34), STEEL, 0.012)
 
     export_objects(start, OUT / "lagoa_residential.glb")
 
@@ -500,6 +741,11 @@ def build_public_terminal():
     export_objects(start, OUT / "public_terminal.glb")
 
 build_market()
+build_centro_commercial()
+build_centro_civic_hub()
+build_centro_residential_gallery()
+build_centro_gallery_annex()
+build_zone_residential_block()
 build_workshop()
 build_residential()
 build_richelieu_atelier()

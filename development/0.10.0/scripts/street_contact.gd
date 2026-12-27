@@ -12,6 +12,16 @@ var _contact_idle_time := 0.0
 var _contact_arm_left: MeshInstance3D
 var _contact_arm_right: MeshInstance3D
 var _contact_torso: MeshInstance3D
+var _contact_head: MeshInstance3D
+var _contact_eye_left: MeshInstance3D
+var _contact_eye_right: MeshInstance3D
+var _contact_brow_left: MeshInstance3D
+var _contact_brow_right: MeshInstance3D
+var _contact_mouth: MeshInstance3D
+var _contact_leg_left: MeshInstance3D
+var _contact_leg_right: MeshInstance3D
+var _blink_remaining := 0.0
+var _blink_cooldown := 2.4
 
 func _ready() -> void:
 	add_to_group("street_contacts")
@@ -66,6 +76,8 @@ func _build_visual() -> void:
 	_contact_arm_left = get_node_or_null("ContactArmLeft") as MeshInstance3D
 	_contact_arm_right = get_node_or_null("ContactArmRight") as MeshInstance3D
 	_contact_torso = body
+	_contact_leg_left = get_node_or_null("ContactLegLeft") as MeshInstance3D
+	_contact_leg_right = get_node_or_null("ContactLegRight") as MeshInstance3D
 	var head := MeshInstance3D.new()
 	var head_mesh := SphereMesh.new()
 	head_mesh.radius = 0.23
@@ -73,6 +85,7 @@ func _build_visual() -> void:
 	head.mesh = head_mesh
 	head.position = Vector3(0.0, 1.72, 0.0)
 	head.material_override = skin
+	_contact_head = head
 	add_child(head)
 	# Rosto, cabelo e gola dão identidade legível aos contatos sem trocar o rig simples.
 	var hair_color := Color(0.055, 0.045, 0.065)
@@ -97,6 +110,12 @@ func _build_visual() -> void:
 	_add_contact_box("ContactBrowLeft", Vector3(0.065, 0.018, 0.025), Vector3(-0.078, 1.795, 0.207), hair_color.darkened(0.12))
 	_add_contact_box("ContactBrowRight", Vector3(0.065, 0.018, 0.025), Vector3(0.078, 1.795, 0.207), hair_color.darkened(0.12))
 	_add_contact_box("ContactMouth", Vector3(0.095, 0.026, 0.022), Vector3(0.0, 1.665, 0.222), Color(0.16, 0.055, 0.065))
+	# Resolver as referências faciais somente depois de criar as malhas.
+	_contact_eye_left = get_node_or_null("ContactEyeLeft") as MeshInstance3D
+	_contact_eye_right = get_node_or_null("ContactEyeRight") as MeshInstance3D
+	_contact_brow_left = get_node_or_null("ContactBrowLeft") as MeshInstance3D
+	_contact_brow_right = get_node_or_null("ContactBrowRight") as MeshInstance3D
+	_contact_mouth = get_node_or_null("ContactMouth") as MeshInstance3D
 	_add_contact_box("ContactCollar", Vector3(0.34, 0.13, 0.24), Vector3(0.0, 1.48, 0.025), outfit_color.darkened(0.28))
 	_add_contact_box("ContactWaistBelt", Vector3(0.48, 0.09, 0.31), Vector3(0.0, 0.55, 0.015), Color(0.045, 0.055, 0.065))
 	# Acabamento de alfaiataria: costuras de ombro, punhos e laterais da calça.
@@ -148,6 +167,18 @@ func _build_visual() -> void:
 		_add_contact_box("ClinicBadgeCrossHorizontal", Vector3(0.09, 0.025, 0.012), Vector3(0.13, 1.18, 0.362), Color(0.92, 1.0, 0.94))
 		_add_contact_box("ClinicBadgeCrossVertical", Vector3(0.025, 0.09, 0.012), Vector3(0.13, 1.18, 0.362), Color(0.92, 1.0, 0.94))
 		_add_contact_box("ClinicPatientTablet", Vector3(0.22, 0.30, 0.045), Vector3(0.34, 0.86, 0.20), Color(0.035, 0.09, 0.12))
+	# Comunicador de pulso: detalhe tecnológico discreto e legível na câmera isométrica.
+	# O acessório é puramente visual e não altera a área de interação nem a colisão.
+	var wrist_accent := Color(0.25, 0.82, 0.92)
+	if contact_id == "maya":
+		wrist_accent = Color(0.96, 0.62, 0.22)
+	elif contact_id == "razor":
+		wrist_accent = Color(0.88, 0.28, 0.72)
+	elif contact_id == "dr_icaro":
+		wrist_accent = Color(0.28, 0.82, 0.58)
+	_add_contact_box("ContactWristTerminal", Vector3(0.16, 0.20, 0.10), Vector3(0.37, 0.79, 0.13), Color(0.035, 0.065, 0.085))
+	_add_contact_box("ContactWristTerminalScreen", Vector3(0.115, 0.135, 0.025), Vector3(0.37, 0.80, 0.195), wrist_accent)
+	_add_contact_box("ContactWristTerminalStrap", Vector3(0.19, 0.055, 0.12), Vector3(0.37, 0.70, 0.12), Color(0.045, 0.055, 0.07))
 	var nameplate := Label3D.new()
 	nameplate.name = "ContactNameplate"
 	nameplate.text = display_name
@@ -181,6 +212,33 @@ func _build_visual() -> void:
 	collision.position = Vector3(0.0, 0.9, 0.0)
 	blocker.add_child(collision)
 	add_child(blocker)
+	_load_production_contact_model()
+
+func _load_production_contact_model() -> void:
+	# O rig e os clips GLB substituem a silhueta procedural quando o asset
+	# original do contato estiver importado; interações e colisões permanecem aqui.
+	var model_path := "res://art/characters/contacts/%s.glb" % contact_id
+	if not ResourceLoader.exists(model_path):
+		return
+	var packed := load(model_path) as PackedScene
+	if packed == null:
+		push_warning("Modelo 3D de contato indisponível; mantendo visual procedural: " + contact_id)
+		return
+	for child in get_children():
+		if child is MeshInstance3D:
+			(child as MeshInstance3D).visible = false
+	var model := packed.instantiate() as Node3D
+	if model == null:
+		push_warning("Modelo 3D de contato não instanciou; mantendo visual procedural: " + contact_id)
+		return
+	model.name = "ProductionContactModel"
+	model.rotation.y = PI
+	add_child(model)
+	var animators := model.find_children("*", "AnimationPlayer", true, false)
+	if not animators.is_empty():
+		var animator := animators[0] as AnimationPlayer
+		if animator.has_animation("idle"):
+			animator.play("idle")
 
 func _contact_hair_material(color: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
@@ -218,14 +276,58 @@ func _add_contact_capsule(node_name: String, radius: float, height: float, local
 
 func _process(delta: float) -> void:
 	_contact_idle_time += delta
-	# Movimento de repouso discreto: respiração e balanço dos braços dão vida aos contatos
-	# sem deslocar o nó físico, alterar colisões ou interferir na interação.
+	# Ciclo de repouso procedural: respiração, transferência de peso, gestos e
+	# microexpressões. Somente malhas visuais são animadas; raiz, colisões e área
+	# de interação permanecem imóveis.
+	var breath := sin(_contact_idle_time * 1.8)
+	var sway := sin(_contact_idle_time * 0.9)
 	if is_instance_valid(_contact_torso):
-		_contact_torso.scale.y = 1.0 + sin(_contact_idle_time * 2.0) * 0.008
+		_contact_torso.scale.y = 1.0 + breath * 0.009
+	if is_instance_valid(_contact_head):
+		_contact_head.rotation.x = sin(_contact_idle_time * 0.72 + 0.4) * 0.025
+		_contact_head.rotation.y = sin(_contact_idle_time * 0.48) * 0.035
 	if is_instance_valid(_contact_arm_left):
-		_contact_arm_left.rotation.z = -0.42 + sin(_contact_idle_time * 1.35) * 0.025
+		_contact_arm_left.rotation.z = -0.42 + sin(_contact_idle_time * 1.25) * 0.025
 	if is_instance_valid(_contact_arm_right):
-		_contact_arm_right.rotation.z = 0.42 - sin(_contact_idle_time * 1.35 + 0.35) * 0.025
+		_contact_arm_right.rotation.z = 0.42 - sin(_contact_idle_time * 1.25 + 0.35) * 0.025
+	if is_instance_valid(_contact_leg_left):
+		_contact_leg_left.position.x = -0.14 - sway * 0.012
+	if is_instance_valid(_contact_leg_right):
+		_contact_leg_right.position.x = 0.14 - sway * 0.012
+	# Assinaturas de postura: Maya consulta o terminal, Ícaro mantém gesto clínico
+	# sereno e Razor sustenta uma postura mais defensiva.
+	if contact_id == "maya":
+		if is_instance_valid(_contact_arm_right):
+			_contact_arm_right.rotation.x = -0.10 + sin(_contact_idle_time * 0.65) * 0.035
+		if is_instance_valid(_contact_brow_left):
+			_contact_brow_left.rotation.z = sin(_contact_idle_time * 0.8) * 0.025
+	elif contact_id == "dr_icaro":
+		if is_instance_valid(_contact_arm_left):
+			_contact_arm_left.rotation.z = -0.34 + sin(_contact_idle_time * 0.8) * 0.018
+		if is_instance_valid(_contact_mouth):
+			_contact_mouth.scale.y = 1.0 + maxf(0.0, breath) * 0.08
+	elif contact_id == "razor":
+		if is_instance_valid(_contact_arm_left):
+			_contact_arm_left.rotation.z = -0.48 + sin(_contact_idle_time * 1.55) * 0.035
+		if is_instance_valid(_contact_brow_right):
+			_contact_brow_right.rotation.z = -0.06 + sin(_contact_idle_time * 0.7) * 0.018
+	# Piscada sincronizada e curta, sem alterar a geometria do rosto.
+	_blink_cooldown -= delta
+	if _blink_cooldown <= 0.0 and _blink_remaining <= 0.0:
+		_blink_remaining = 0.12
+		_blink_cooldown = 2.6 + fposmod(float(contact_id.hash()), 13.0) * 0.08
+	if _blink_remaining > 0.0:
+		_blink_remaining = maxf(0.0, _blink_remaining - delta)
+	if _blink_remaining > 0.0:
+		if is_instance_valid(_contact_eye_left):
+			_contact_eye_left.scale.y = 0.12
+		if is_instance_valid(_contact_eye_right):
+			_contact_eye_right.scale.y = 0.12
+	else:
+		if is_instance_valid(_contact_eye_left):
+			_contact_eye_left.scale.y = 1.0
+		if is_instance_valid(_contact_eye_right):
+			_contact_eye_right.scale.y = 1.0
 	if nearby_player and Input.is_action_just_pressed("interact"):
 		interact_with_contact()
 

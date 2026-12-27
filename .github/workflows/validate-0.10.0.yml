@@ -12,7 +12,7 @@ on:
       - 'development/0.10.0/**/*.tres'
       - 'development/0.10.0/**/*.glb'
       - 'development/0.10.0/**/*.json'
-      - 'development/0.10.0/art/**/*.py'
+      - '.github/workflows/build-contact-models.yml'
       - '.github/workflows/build-home-assets.yml'
       - '.github/workflows/build-player-model.yml'
       - '.github/workflows/build-street-assets.yml'
@@ -62,7 +62,7 @@ jobs:
         run: |
           test -s development/0.10.0/export_presets.cfg
           grep -Fq 'name="Android"' development/0.10.0/export_presets.cfg
-          grep -Fq 'export_path="build/Cyberika-TobiasCity-0.10.0-visual-preview-debug.apk"' development/0.10.0/export_presets.cfg
+          grep -Fq 'export_path="build/Tobias-City-0.10.0-visual-preview-debug.apk"' development/0.10.0/export_presets.cfg
           grep -Fq 'package/unique_name="com.modxambex.tobiascity"' development/0.10.0/export_presets.cfg
           grep -Fq 'version/name="0.10.0-visual-preview"' development/0.10.0/export_presets.cfg
           grep -Fq 'keystore/release=""' development/0.10.0/export_presets.cfg
@@ -76,6 +76,8 @@ jobs:
           test -s development/0.10.0/scripts/visual_foundation.gd
           test -s development/0.10.0/scripts/audio_manager.gd
           test -s development/0.10.0/scripts/validate_audio_manager.gd
+          test -s development/0.10.0/scripts/validate_mobile_controls_hud.gd
+          test -s development/0.10.0/scenes/validate_mobile_controls_hud.tscn
           test -s development/0.10.0/scripts/premium_pass_manager.gd
           test -s development/0.10.0/scripts/validate_premium_pass.gd
           test -s development/0.10.0/scenes/validate_premium_pass.tscn
@@ -96,13 +98,25 @@ jobs:
           test -s development/0.10.0/scenes/validate_angel_club_scene.tscn
           test -s development/0.10.0/scripts/validate_angel_club_scene.gd
           test -s development/0.10.0/scenes/home_interior.tscn
+          test -s development/0.10.0/scenes/centro_gallery_interior.tscn
+          test -s development/0.10.0/scripts/centro_gallery_interior.gd
+          test -s development/0.10.0/scripts/validate_centro_gallery.gd
           test -s development/0.10.0/scenes/validate_home_scene.tscn
           test -s development/0.10.0/scenes/validate_world_scene.tscn
+          test -s development/0.10.0/scripts/validate_portal_transition.gd
+          test -s development/0.10.0/scenes/validate_portal_transition.tscn
           test -s development/0.10.0/data/world/home_lagoa_da_porta.json
+          test -s development/0.10.0/art/characters/contacts/build_contact.py
+          test -s development/0.10.0/scripts/validate_contact_assets.gd
           test -s development/0.10.0/art/environment/home/home_furniture.glb
           test -s development/0.10.0/data/world/faction_roster_draft.json
           test -s development/0.10.0/art/characters/player/player.glb
           test -s development/0.10.0/art/environment/street/lagus_market.glb
+          test -s development/0.10.0/art/environment/street/centro_commercial.glb
+          test -s development/0.10.0/art/environment/street/centro_civic_hub.glb
+          test -s development/0.10.0/art/environment/street/centro_residential_gallery.glb
+          test -s development/0.10.0/art/environment/street/centro_gallery_annex.glb
+          test -s development/0.10.0/art/environment/street/zone_residential_block.glb
           test -s development/0.10.0/art/environment/street/workshop_07.glb
           test -s development/0.10.0/art/environment/street/lagoa_residential.glb
           test -s development/0.10.0/art/environment/street/street_bin.glb
@@ -122,6 +136,21 @@ jobs:
         run: |
           godot --headless --path development/0.10.0 --script res://scripts/validate_audio_manager.gd
 
+      - name: Validate mobile joystick, action buttons and responsive HUD
+        run: |
+          echo "MOBILE_HUD_DIAGNOSTIC_START"
+          if timeout 90s godot --headless --path development/0.10.0 res://scenes/validate_mobile_controls_hud.tscn > /tmp/godot-mobile-controls-hud.log 2>&1; then
+            result=0
+          else
+            result=$?
+          fi
+          cat /tmp/godot-mobile-controls-hud.log
+          echo "MOBILE_HUD_DIAGNOSTIC_EXIT_CODE=${result}"
+          if [ "${result}" -ne 0 ]; then
+            exit "${result}"
+          fi
+          echo "MOBILE_HUD_DIAGNOSTIC_END"
+
       - name: Validate modular street architecture assets
         run: |
           godot --headless --path development/0.10.0 --script res://scripts/validate_street_assets.gd
@@ -129,6 +158,10 @@ jobs:
       - name: Validate original humanoid model and animation clips
         run: |
           godot --headless --path development/0.10.0 --script res://scripts/validate_player_asset.gd
+
+      - name: Validate original campaign contact models and animation clips
+        run: |
+          godot --headless --path development/0.10.0 --script res://scripts/validate_contact_assets.gd
 
       - name: Prepare software OpenGL renderer for character animation and Raider validation
         run: |
@@ -206,12 +239,39 @@ jobs:
             exit 1
           fi
 
+      - name: Validate Centro Gallery physical circulation and shop interactions
+        run: |
+          HOME=/tmp/godot-home XDG_CONFIG_HOME=/tmp/godot-config LIBGL_ALWAYS_SOFTWARE=1 timeout 90s xvfb-run -a godot --path development/0.10.0 --rendering-method gl_compatibility --audio-driver Dummy --script res://scripts/validate_centro_gallery.gd > /tmp/godot-gallery.log 2>&1 || { cat /tmp/godot-gallery.log; exit 1; }
+          cat /tmp/godot-gallery.log
+          grep -Fq "GALLERY_MOVEMENT_OK: street entry trigger, corridor navigation, three physical shop areas, cafe catalog, collision-safe route and exit trigger validated." /tmp/godot-gallery.log
+          if grep -E "SCRIPT ERROR:|Parse Error:|ERROR:" /tmp/godot-gallery.log; then
+            echo "Centro Gallery physical movement or rendering reported engine or script errors."
+            exit 1
+          fi
+
       - name: Validate street raider combat and rewards
         run: |
           HOME=/tmp/godot-home XDG_CONFIG_HOME=/tmp/godot-config LIBGL_ALWAYS_SOFTWARE=1 timeout 90s xvfb-run -a godot --path development/0.10.0 --rendering-method gl_compatibility --audio-driver Dummy res://scenes/validate_world_scene.tscn > /tmp/godot-world-test.log 2>&1 || { cat /tmp/godot-world-test.log; exit 1; }
           cat /tmp/godot-world-test.log
           if grep -E "SCRIPT ERROR:|Parse Error:|ERROR:" /tmp/godot-world-test.log; then
             echo "World scene reported engine or script errors."
+            exit 1
+          fi
+
+      - name: Confirm integrated gameplay validation sources
+        run: |
+          grep -Fq "physical player movement validated" development/0.10.0/scripts/validate_world_scene.gd
+          grep -Fq "attack input reached combat" development/0.10.0/scripts/validate_world_scene.gd
+          grep -Fq "A interação real com Maya não exibiu" development/0.10.0/scripts/validate_world_scene.gd
+          grep -Fq "PORTAL_TRANSITION_OK: outside -> home -> outside" development/0.10.0/scripts/validate_portal_transition.gd
+
+      - name: Validate complete residential portal transitions
+        run: |
+          HOME=/tmp/godot-home XDG_CONFIG_HOME=/tmp/godot-config LIBGL_ALWAYS_SOFTWARE=1 timeout 60s xvfb-run -a godot --path development/0.10.0 --rendering-method gl_compatibility --audio-driver Dummy res://scenes/validate_portal_transition.tscn > /tmp/godot-portal-transition.log 2>&1 || { cat /tmp/godot-portal-transition.log; exit 1; }
+          cat /tmp/godot-portal-transition.log
+          grep -Fq "PORTAL_TRANSITION_OK: outside -> home -> outside" /tmp/godot-portal-transition.log
+          if grep -E "SCRIPT ERROR:|Parse Error:|ERROR:" /tmp/godot-portal-transition.log; then
+            echo "Residential portal transition reported engine or script errors."
             exit 1
           fi
 
