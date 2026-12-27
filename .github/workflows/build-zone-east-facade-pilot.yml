@@ -36,7 +36,12 @@ jobs:
 
       - name: Generate original East Zone facade GLB
         run: |
-          blender --background --factory-startup --python development/0.10.0/art/environment/street/build_zone_east_facade_pilot.py
+          blender --background --factory-startup --python development/0.10.0/art/environment/street/build_zone_east_facade_pilot.py > /tmp/blender-facade.log 2>&1 || { cat /tmp/blender-facade.log; exit 1; }
+          cat /tmp/blender-facade.log
+          if grep -E "ERROR|Traceback|Non-finite polygon normal" /tmp/blender-facade.log; then
+            echo "Blender reported a geometry or modifier error."
+            exit 1
+          fi
           test -s development/0.10.0/art/environment/street/zone_east_foundry_facade.glb
           python3 - <<'PY'
           from pathlib import Path
@@ -51,7 +56,7 @@ jobs:
         run: |
           godot --headless --path development/0.10.0 --editor --quit > /tmp/godot-facade-import.log 2>&1 || { cat /tmp/godot-facade-import.log; exit 1; }
           cat /tmp/godot-facade-import.log
-          if grep -E "SCRIPT ERROR:|Parse Error:|ERROR:" /tmp/godot-facade-import.log; then
+          if grep -E "SCRIPT ERROR:|Parse Error:|ERROR:|WARNING: Ignoring face with non-finite normal" /tmp/godot-facade-import.log; then
             echo "Godot reported an import or script error."
             exit 1
           fi
