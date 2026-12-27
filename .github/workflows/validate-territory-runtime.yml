@@ -8,6 +8,8 @@ on:
       - 'development/0.10.0/project.godot'
       - 'development/0.10.0/scripts/territory_manager.gd'
       - 'development/0.10.0/scripts/validate_faction_roster.gd'
+      - 'development/0.10.0/scripts/validate_territory_runtime.gd'
+      - 'development/0.10.0/scenes/validate_territory_runtime.tscn'
       - 'development/0.10.0/data/world/territorial_atlas.json'
       - '.github/workflows/validate-territory-runtime.yml'
   pull_request:
@@ -45,3 +47,4 @@ jobs:
       - name: Validate factions, gangs and persistent territory capture
         run: |
           godot --headless --path development/0.10.0 --script res://scripts/validate_faction_roster.gd
+          godot --headless --path development/0.10.0 res://scenes/validate_territory_runtime.tscn
