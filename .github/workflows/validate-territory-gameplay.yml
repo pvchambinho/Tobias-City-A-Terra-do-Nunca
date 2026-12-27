@@ -6,6 +6,7 @@ on:
       - territory/gameplay-capture-interaction-0.10.1
     paths:
       - 'development/0.10.0/scripts/visual_foundation.gd'
+      - 'development/0.10.0/scripts/audio_manager.gd'
       - 'development/0.10.0/scripts/territory_capture_gameplay.gd'
       - 'development/0.10.0/scripts/validate_territory_gameplay.gd'
       - 'development/0.10.0/scenes/validate_territory_gameplay.tscn'
