@@ -2,5 +2,5 @@
 
 [ext_resource type="Script" path="res://scripts/validate_territory_gameplay.gd" id="1"]
 
-[node name="ValidateTerritoryGameplay" type="Node"]
+[node name="ValidateTerritoryGameplay" type="Node3D"]
 script = ExtResource("1")
