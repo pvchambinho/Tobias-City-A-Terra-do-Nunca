@@ -76,7 +76,8 @@ func _fail(message: String) -> void:
 
 func _finish(exit_code: int) -> void:
 	if is_instance_valid(_controller):
-		_controller.queue_free()
+		# O teste termina imediatamente após validar; liberar sincronamente evita
+		# deixar a árvore de HUD/marcadores pendente durante o encerramento do CI.
+		_controller.free()
 		_controller = null
-	await get_tree().process_frame
 	get_tree().quit(exit_code)
