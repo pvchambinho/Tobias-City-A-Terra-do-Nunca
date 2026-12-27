@@ -15,8 +15,12 @@ def material(name, color, metallic=0.0, roughness=0.72, emission=None):
     p.inputs["Metallic"].default_value = metallic
     p.inputs["Roughness"].default_value = roughness
     if emission:
-        p.inputs["Emission Color"].default_value = (*emission, 1.0)
-        p.inputs["Emission Strength"].default_value = 1.35
+        emission_input = p.inputs.get("Emission Color") or p.inputs.get("Emission")
+        if emission_input is not None:
+            emission_input.default_value = (*emission, 1.0)
+        strength_input = p.inputs.get("Emission Strength")
+        if strength_input is not None:
+            strength_input.default_value = 1.35
     return m
 
 CONCRETE = material("Leste | oxidized mineral concrete", (0.16, 0.19, 0.20), 0.08, 0.9)
