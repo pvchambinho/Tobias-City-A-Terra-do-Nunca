@@ -54,7 +54,6 @@ def cylinder(name, loc, radius, depth, mat, rotation=(0,0,0)):
     b = o.modifiers.new("Edge bevel", "BEVEL")
     b.width = 0.018
     b.segments = 2
-    o.modifiers.new("Weighted normals", "WEIGHTED_NORMAL")
     return o
 
 # Original Leste-zone commercial/residential facade. Front is -Y; dimensions 12 x 5.6 x 9.2 m.
