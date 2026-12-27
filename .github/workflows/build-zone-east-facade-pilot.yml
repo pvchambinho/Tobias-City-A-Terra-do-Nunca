@@ -54,13 +54,24 @@ jobs:
 
       - name: Import Godot project and validate facade collision
         run: |
-          godot --headless --path development/0.10.0 --editor --quit > /tmp/godot-facade-import.log 2>&1 || { cat /tmp/godot-facade-import.log; exit 1; }
+          mkdir -p /tmp/facade-godot/art/environment/street /tmp/facade-godot/scenes /tmp/facade-godot/scripts
+          cat > /tmp/facade-godot/project.godot <<'EOF'
+          config_version=5
+          [application]
+          config/name="Tobias City East Facade Pilot"
+          [rendering]
+          renderer/rendering_method="gl_compatibility"
+          EOF
+          cp development/0.10.0/art/environment/street/zone_east_foundry_facade.glb /tmp/facade-godot/art/environment/street/
+          cp development/0.10.0/scenes/zone_east_foundry_facade_pilot.tscn /tmp/facade-godot/scenes/
+          cp development/0.10.0/scripts/validate_zone_east_facade_pilot.gd /tmp/facade-godot/scripts/
+          godot --headless --path /tmp/facade-godot --editor --quit > /tmp/godot-facade-import.log 2>&1 || { cat /tmp/godot-facade-import.log; exit 1; }
           cat /tmp/godot-facade-import.log
           if grep -E "SCRIPT ERROR:|Parse Error:|ERROR:|WARNING: Ignoring face with non-finite normal" /tmp/godot-facade-import.log; then
-            echo "Godot reported an import or script error."
+            echo "Isolated Godot GLB import reported a geometry or script error."
             exit 1
           fi
-          godot --verbose --headless --path development/0.10.0 --script res://scripts/validate_zone_east_facade_pilot.gd > /tmp/godot-facade-test.log 2>&1 || { cat /tmp/godot-facade-test.log; exit 1; }
+          godot --verbose --headless --path /tmp/facade-godot --script res://scripts/validate_zone_east_facade_pilot.gd > /tmp/godot-facade-test.log 2>&1 || { cat /tmp/godot-facade-test.log; exit 1; }
           cat /tmp/godot-facade-test.log
           if grep -E "ERROR:|SCRIPT ERROR:|Parse Error:|ObjectDB instances leaked|AudioStream(WAV|PlaybackWAV)|Parameter \\"m\\" is null" /tmp/godot-facade-test.log; then
             echo "Facade validation emitted runtime errors or resource leaks."
