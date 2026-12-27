@@ -1,0 +1,50 @@
+name: Validate Tobias City territory runtime
+
+on:
+  push:
+    branches:
+      - gameplay/territory-control-runtime-0.10.1
+    paths:
+      - 'development/0.10.0/project.godot'
+      - 'development/0.10.0/scripts/territory_manager.gd'
+      - 'development/0.10.0/scripts/validate_faction_roster.gd'
+      - 'development/0.10.0/scripts/validate_territory_runtime.gd'
+      - 'development/0.10.0/scenes/validate_territory_runtime.tscn'
+      - 'development/0.10.0/data/world/territorial_atlas.json'
+      - '.github/workflows/validate-territory-runtime.yml'
+  pull_request:
+    branches:
+      - development/0.10.1-full-gameplay-integration
+    paths:
+      - 'development/0.10.0/project.godot'
+      - 'development/0.10.0/scripts/territory_manager.gd'
+      - 'development/0.10.0/scripts/validate_faction_roster.gd'
+      - 'development/0.10.0/data/world/territorial_atlas.json'
+      - '.github/workflows/validate-territory-runtime.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: tobias-city-territory-runtime-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate-territory-runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Import project and validate scripts
+        run: |
+          godot --headless --path development/0.10.0 --editor --quit > /tmp/godot-import.log 2>&1 || { cat /tmp/godot-import.log; exit 1; }
+          cat /tmp/godot-import.log
+          if grep -E "SCRIPT ERROR:|Parse Error:" /tmp/godot-import.log; then
+            echo "GDScript parse errors detected during project import."
+            exit 1
+          fi
+      - name: Validate factions, gangs and persistent territory capture
+        run: |
+          godot --headless --path development/0.10.0 --script res://scripts/validate_faction_roster.gd
+          godot --headless --path development/0.10.0 res://scenes/validate_territory_runtime.tscn
