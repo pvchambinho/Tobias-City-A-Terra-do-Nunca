@@ -72,7 +72,7 @@ func _run() -> void:
 
 	# Efeitos originais de combate e transição precisam gerar streams válidos
 	# e ocupar canais independentes do pool SFX.
-	for effect_method in ["play_combat_swing", "play_hit_impact", "play_portal_transition", "play_enemy_attack_warning"]:
+	for effect_method in ["play_combat_swing", "play_hit_impact", "play_portal_transition", "play_enemy_attack_warning", "play_player_damage", "play_player_death"]:
 		if not manager.has_method(effect_method):
 			_fail("efeito original ausente no AudioManager: " + effect_method)
 			return
@@ -84,11 +84,18 @@ func _run() -> void:
 			if not effect_player.stream is AudioStreamWAV or effect_player.stream.get_length() <= 0.0:
 				_fail("efeito original sem stream WAV válido")
 				return
-	if original_effect_channels != 4:
-		_fail("efeitos de combate e portal não ocuparam quatro canais independentes")
+	if original_effect_channels != 6:
+		_fail("efeitos de combate, portal e resposta do protagonista não ocuparam seis canais independentes")
 		return
 	for effect_player in manager.get("_sfx_players"):
 		effect_player.stop()
+
+	# O controlador do protagonista deve disparar feedback somente após a
+	# persistência bem-sucedida do dano/derrota, em ramos mutuamente exclusivos.
+	var player_controller_source := FileAccess.get_file_as_string("res://scripts/player_controller.gd")
+	if player_controller_source.is_empty() or not player_controller_source.contains("AudioManager.play_player_damage()") or not player_controller_source.contains("AudioManager.play_player_death()"):
+		_fail("dano e derrota do protagonista não estão conectados aos efeitos originais de áudio")
+		return
 
 	# Dois efeitos simultâneos devem ocupar canais distintos, sem cortar o primeiro.
 	var test_sfx: AudioStream = manager.call("_make_original_ui_tone")
