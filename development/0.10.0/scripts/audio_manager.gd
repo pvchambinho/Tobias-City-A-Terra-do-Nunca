@@ -29,7 +29,9 @@ func _ready() -> void:
 	for player_index in range(SFX_POOL_SIZE):
 		_sfx_players.append(_make_player("SfxPlayer_%02d" % (player_index + 1), BUS_SFX))
 	_ui_player = _make_player("UiPlayer", BUS_UI)
-	play_music(_make_original_ambient_music(), 1.8)
+	# Headless validation must not allocate AudioStream playback resources.
+	if DisplayServer.get_name() != "headless":
+		play_music(_make_original_ambient_music(), 1.8)
 
 
 func _ensure_buses() -> void:
@@ -144,6 +146,8 @@ func stop_music(fade_seconds: float = 0.8) -> void:
 
 
 func play_sfx(stream: AudioStream, volume_db: float = 0.0) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
 	if stream == null or _sfx_players.is_empty():
 		return
 	# Usa primeiro um canal livre; em picos, recicla canais em round-robin.
@@ -164,6 +168,8 @@ func play_sfx(stream: AudioStream, volume_db: float = 0.0) -> void:
 
 
 func play_ui_feedback() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
 	if not is_instance_valid(_ui_player):
 		return
 	_ui_player.stream = _make_original_ui_tone()
