@@ -1,0 +1,70 @@
+name: Build and validate East Zone facade pilot
+
+on:
+  push:
+    branches: [ art/zone-east-facade-pilot-0.10.1 ]
+    paths:
+      - 'development/0.10.0/art/environment/street/build_zone_east_facade_pilot.py'
+      - '.github/workflows/build-zone-east-facade-pilot.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tobias-city-east-facade-pilot
+  cancel-in-progress: false
+
+jobs:
+  build-and-validate:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    timeout-minutes: 25
+    steps:
+      - name: Checkout isolated work branch
+        uses: actions/checkout@v4
+        with:
+          ref: art/zone-east-facade-pilot-0.10.1
+          fetch-depth: 0
+
+      - name: Install Blender
+        run: |
+          apt-get update
+          apt-get install -y blender python3-numpy
+          blender --background --python-expr "import sys; sys.path.append('/usr/lib/python3/dist-packages'); import numpy; print('BLENDER_READY', numpy.__version__)"
+
+      - name: Generate original East Zone facade GLB
+        run: |
+          blender --background --factory-startup --python development/0.10.0/art/environment/street/build_zone_east_facade_pilot.py
+          test -s development/0.10.0/art/environment/street/zone_east_foundry_facade.glb
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("development/0.10.0/art/environment/street/zone_east_foundry_facade.glb")
+          data = p.read_bytes()
+          assert data[:4] == b"glTF"
+          assert len(data) > 50000
+          print("GLB_BINARY_VALID", len(data), "bytes")
+          PY
+
+      - name: Import Godot project and validate facade collision
+        run: |
+          godot --headless --path development/0.10.0 --editor --quit > /tmp/godot-facade-import.log 2>&1 || { cat /tmp/godot-facade-import.log; exit 1; }
+          cat /tmp/godot-facade-import.log
+          if grep -E "SCRIPT ERROR:|Parse Error:|ERROR:" /tmp/godot-facade-import.log; then
+            echo "Godot reported an import or script error."
+            exit 1
+          fi
+          godot --headless --path development/0.10.0 --script res://scripts/validate_zone_east_facade_pilot.gd
+
+      - name: Commit generated GLB to work branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add development/0.10.0/art/environment/street/zone_east_foundry_facade.glb
+          if git diff --cached --quiet; then
+            echo "Generated GLB is unchanged."
+          else
+            git commit -m "Add original East Zone foundry facade GLB pilot"
+            git push origin HEAD:art/zone-east-facade-pilot-0.10.1
+          fi
