@@ -28,21 +28,21 @@ func _run_validation() -> void:
         _fail("Expected four explicit collision volumes; found %d." % shapes.size())
         return
 
-    var space := pilot.get_world_3d().direct_space_state
-    var doorway_query := PhysicsPointQueryParameters3D.new()
-    doorway_query.position = Vector3(0.0, -1.35, 1.2)
+    var space: PhysicsDirectSpaceState3D = pilot.get_world_3d().direct_space_state
+    var doorway_query: PhysicsPointQueryParameters3D = PhysicsPointQueryParameters3D.new()
+    doorway_query.position = Vector3(0.0, 1.2, -3.1)
     doorway_query.collide_with_areas = false
     doorway_query.collide_with_bodies = true
-    var doorway_hits := space.intersect_point(doorway_query, 8)
+    var doorway_hits: Array[Dictionary] = space.intersect_point(doorway_query, 8)
     if not doorway_hits.is_empty():
         _fail("Central pedestrian entrance is blocked by collision.")
         return
 
-    var wall_query := PhysicsPointQueryParameters3D.new()
-    wall_query.position = Vector3(-5.55, -1.2, 1.2)
+    var wall_query: PhysicsPointQueryParameters3D = PhysicsPointQueryParameters3D.new()
+    wall_query.position = Vector3(-5.55, 1.2, -1.2)
     wall_query.collide_with_areas = false
     wall_query.collide_with_bodies = true
-    var wall_hits := space.intersect_point(wall_query, 8)
+    var wall_hits: Array[Dictionary] = space.intersect_point(wall_query, 8)
     if wall_hits.is_empty():
         _fail("Facade wing collision did not register.")
         return
