@@ -113,9 +113,11 @@ func apply_damage(amount: int) -> void:
 		push_warning("PlayerController: dano revertido porque não foi possível persistir o estado.")
 		return
 	if hp <= 0:
+		AudioManager.play_player_death()
 		_play_death_animation()
 		_present_pending_death()
 	else:
+		AudioManager.play_player_damage()
 		_play_hit_animation()
 		var hud := get_tree().get_first_node_in_group("game_hud")
 		if is_instance_valid(hud) and hud.has_method("show_damage_feedback"):
