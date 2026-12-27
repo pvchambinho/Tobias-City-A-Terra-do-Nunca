@@ -129,11 +129,20 @@ bm = bmesh.new()
 bm.from_mesh(combined.data)
 bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-6)
 bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+degenerate_faces = [
+    face for face in bm.faces
+    if not math.isfinite(face.calc_area()) or face.calc_area() < 1e-10
+]
+if degenerate_faces:
+    bmesh.ops.delete(bm, geom=degenerate_faces, context="FACES_ONLY")
+bm.normal_update()
 bm.to_mesh(combined.data)
 bm.free()
-combined.data.validate(verbose=True)
+combined.data.validate(verbose=True, clean_customdata=True)
 combined.data.update()
 for polygon in combined.data.polygons:
+    if not math.isfinite(polygon.area) or polygon.area < 1e-10:
+        raise RuntimeError("Degenerate polygon area in generated facade")
     if not all(math.isfinite(component) for component in polygon.normal):
         raise RuntimeError("Non-finite polygon normal in generated facade")
 
