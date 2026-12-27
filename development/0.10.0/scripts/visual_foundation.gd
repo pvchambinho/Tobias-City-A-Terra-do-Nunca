@@ -23,6 +23,7 @@ func _ready() -> void:
 	_build_player()
 	_spawn_raider()
 	_spawn_zone_gangs()
+	_build_territory_capture_layer()
 	_build_contacts()
 	_build_home_entry_portal()
 	_build_centro_gallery_entry()
@@ -38,6 +39,17 @@ func _ready() -> void:
 	var game_hud: CanvasLayer = load("res://scripts/game_hud.gd").new()
 	game_hud.name = "GameHUD"
 	add_child(game_hud)
+
+
+func _build_territory_capture_layer() -> void:
+	var controller_script: Script = load("res://scripts/territory_capture_gameplay.gd")
+	if controller_script == null:
+		push_error("Camada de captura territorial não foi carregada.")
+		return
+	var controller: Node3D = controller_script.new()
+	controller.name = "TerritoryCaptureGameplay"
+	controller.call("configure", self, player, true)
+	add_child(controller)
 
 func _process(delta: float) -> void:
 	if is_instance_valid(camera) and is_instance_valid(player):

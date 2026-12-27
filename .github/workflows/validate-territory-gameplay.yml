@@ -1,0 +1,58 @@
+name: Validate Tobias City territory gameplay
+
+on:
+  push:
+    branches:
+      - territory/gameplay-capture-interaction-0.10.1
+    paths:
+      - 'development/0.10.0/scripts/visual_foundation.gd'
+      - 'development/0.10.0/scripts/audio_manager.gd'
+      - 'development/0.10.0/scripts/territory_capture_gameplay.gd'
+      - 'development/0.10.0/scripts/validate_territory_gameplay.gd'
+      - 'development/0.10.0/scenes/validate_territory_gameplay.tscn'
+      - '.github/workflows/validate-territory-gameplay.yml'
+  pull_request:
+    branches:
+      - gameplay/territory-control-runtime-0.10.1
+    paths:
+      - 'development/0.10.0/scripts/visual_foundation.gd'
+      - 'development/0.10.0/scripts/audio_manager.gd'
+      - 'development/0.10.0/scripts/territory_capture_gameplay.gd'
+      - 'development/0.10.0/scripts/validate_territory_gameplay.gd'
+      - 'development/0.10.0/scenes/validate_territory_gameplay.tscn'
+      - '.github/workflows/validate-territory-gameplay.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: tobias-city-territory-gameplay-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate-territory-gameplay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Import project and validate scripts
+        run: |
+          godot --headless --path development/0.10.0 --editor --quit > /tmp/godot-import.log 2>&1 || { cat /tmp/godot-import.log; exit 1; }
+          cat /tmp/godot-import.log
+          if grep -E "SCRIPT ERROR:|Parse Error:" /tmp/godot-import.log; then
+            echo "GDScript parse errors detected during project import."
+            exit 1
+          fi
+      - name: Validate territorial capture flow and persistence
+        run: |
+          godot --verbose --headless --path development/0.10.0 res://scenes/validate_territory_gameplay.tscn > /tmp/territory-gameplay.log 2>&1 || { cat /tmp/territory-gameplay.log; exit 1; }
+          cat /tmp/territory-gameplay.log
+          if grep -E "ERROR:|SCRIPT ERROR:|Parse Error:|TERRITORY_GAMEPLAY_VALIDATION_FAILED|ObjectDB instances leaked" /tmp/territory-gameplay.log; then
+            echo "Territorial gameplay validation emitted runtime errors or leaked ObjectDB instances."
+            exit 1
+          fi
+          if ! grep -q "TERRITORY_GAMEPLAY_OK:" /tmp/territory-gameplay.log; then
+            echo "Territorial gameplay validation did not emit its success marker."
+            exit 1
+          fi
