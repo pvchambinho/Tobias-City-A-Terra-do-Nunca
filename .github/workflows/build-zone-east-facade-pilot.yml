@@ -38,7 +38,7 @@ jobs:
         run: |
           blender --background --factory-startup --python development/0.10.0/art/environment/street/build_zone_east_facade_pilot.py > /tmp/blender-facade.log 2>&1 || { cat /tmp/blender-facade.log; exit 1; }
           cat /tmp/blender-facade.log
-          if grep -E "ERROR|Traceback|Non-finite polygon normal" /tmp/blender-facade.log; then
+          if grep -E "ERROR|Traceback|Non-finite polygon normal|Weighted normals" /tmp/blender-facade.log; then
             echo "Blender reported a geometry or modifier error."
             exit 1
           fi
@@ -60,7 +60,16 @@ jobs:
             echo "Godot reported an import or script error."
             exit 1
           fi
-          godot --headless --path development/0.10.0 --script res://scripts/validate_zone_east_facade_pilot.gd
+          godot --verbose --headless --path development/0.10.0 --script res://scripts/validate_zone_east_facade_pilot.gd > /tmp/godot-facade-test.log 2>&1 || { cat /tmp/godot-facade-test.log; exit 1; }
+          cat /tmp/godot-facade-test.log
+          if grep -E "ERROR:|SCRIPT ERROR:|Parse Error:|ObjectDB instances leaked|AudioStream(WAV|PlaybackWAV)|Parameter \\"m\\" is null" /tmp/godot-facade-test.log; then
+            echo "Facade validation emitted runtime errors or resource leaks."
+            exit 1
+          fi
+          if ! grep -q "ZONE_EAST_FACADE_PILOT_OK:" /tmp/godot-facade-test.log; then
+            echo "Facade validation success marker is missing."
+            exit 1
+          fi
 
       - name: Commit generated GLB to work branch
         run: |
