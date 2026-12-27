@@ -129,16 +129,19 @@ func _build_markers() -> void:
 		flag.material_override = _material(_gang_color(str(point.get("owner_gang_id", ""))))
 		flag.name = "OwnerFlag"
 		marker.add_child(flag)
-		var label := Label3D.new()
-		label.name = "CapturePointLabel"
-		label.text = str(point.get("name", "PONTO")) + "\n" + _owner_name(str(point.get("owner_gang_id", "")))
-		label.position = Vector3(0.0, 3.0, 0.0)
-		label.font_size = 22
-		label.pixel_size = 0.008
-		label.outline_size = 6
-		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		label.modulate = Color(0.82, 0.94, 1.0)
-		marker.add_child(label)
+		# Label3D usa geração de malha de texto não disponível no renderer dummy do CI.
+		# No jogo normal (renderer mobile/compatibility), o rótulo permanece visível.
+		if DisplayServer.get_name() != "headless":
+			var label := Label3D.new()
+			label.name = "CapturePointLabel"
+			label.text = str(point.get("name", "PONTO")) + "\n" + _owner_name(str(point.get("owner_gang_id", "")))
+			label.position = Vector3(0.0, 3.0, 0.0)
+			label.font_size = 22
+			label.pixel_size = 0.008
+			label.outline_size = 6
+			label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			label.modulate = Color(0.82, 0.94, 1.0)
+			marker.add_child(label)
 		markers[str(point_id)] = marker
 
 func _build_hud() -> void:
@@ -258,7 +261,7 @@ func _complete_capture(point_id: String) -> void:
 		point["owner_gang_id"] = attacker
 		points[point_id] = point
 		progress_by_point[point_id] = CAPTURE_DURATION
-		defenders_by_point.erase(point_id)
+		_cleanup_defenders(point_id)
 		_update_marker(point_id)
 		prompt_label.text = "PONTO CAPTURADO"
 		feedback_label.text = "NOVO DOMÍNIO: " + _owner_name(attacker).to_upper()
@@ -268,6 +271,13 @@ func _complete_capture(point_id: String) -> void:
 		progress_by_point[point_id] = 0.0
 		prompt_label.text = "CAPTURA NÃO CONFIRMADA"
 		feedback_label.text = "ESTADO TERRITORIAL OU SALVAMENTO BLOQUEADO"
+
+func _cleanup_defenders(point_id: String) -> void:
+	var defenders: Array = defenders_by_point.get(point_id, [])
+	for defender in defenders:
+		if is_instance_valid(defender):
+			defender.queue_free()
+	defenders_by_point.erase(point_id)
 
 func _update_marker(point_id: String) -> void:
 	var marker: Node3D = markers.get(point_id)
