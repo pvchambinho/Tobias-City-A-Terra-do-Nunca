@@ -1,4 +1,4 @@
-extends Node
+extends Node3D
 
 func _ready() -> void:
 	call_deferred("_run")
