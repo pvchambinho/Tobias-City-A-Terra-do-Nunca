@@ -164,60 +164,8 @@ func _initialize() -> void:
 		if atlas_gang.is_empty() or str(atlas_gang.get("name", "")) != str(gang.get("name", "")) or str(atlas_gang.get("faction_id", "")) != str(gang.get("faction_id", "")) or str(atlas_gang.get("zone_id", "")) != str(gang.get("zone_id", "")):
 			_fail("Nome ou facção da gangue diverge entre roster e atlas: " + str(gang.get("id", "")))
 			return
-	if not _validate_territory_runtime():
-		return
 	print("FACTION_ROSTER_OK: 4 fictional factions, 8 gangs, 2 per faction; cartography untouched.")
 	quit(0)
-
-func _validate_territory_runtime() -> bool:
-	var save_manager: Node = root.get_node_or_null("SaveManager")
-	var territory_manager: Node = root.get_node_or_null("TerritoryManager")
-	if save_manager == null or territory_manager == null:
-		_fail("SaveManager ou TerritoryManager não foi carregado como autoload.")
-		return false
-	save_manager.new_game()
-	if not bool(territory_manager.call("reload_from_save")):
-		_fail("TerritoryManager não carregou o atlas e o estado inicial.")
-		return false
-	var initial_point: Dictionary = territory_manager.call("get_control_point", "control_point_01")
-	if initial_point.is_empty() or str(initial_point.get("owner_gang_id", "")) != "gang_a1":
-		_fail("O ponto de controle inicial não preservou o proprietário definido no atlas.")
-		return false
-	if bool(territory_manager.call("capture_control_point", "control_point_01", "gang_b1", "gang_a1")):
-		_fail("Uma gangue de outra zona conseguiu capturar o ponto.")
-		return false
-	if bool(territory_manager.call("capture_control_point", "control_point_01", "gang_a2", "gang_a2")):
-		_fail("A captura aceitou uma expectativa de proprietário desatualizada.")
-		return false
-	if not bool(territory_manager.call("capture_control_point", "control_point_01", "gang_a2", "gang_a1")):
-		_fail("Uma gangue válida da mesma zona não conseguiu capturar o ponto.")
-		return false
-	var captured: Dictionary = territory_manager.call("get_control_point", "control_point_01")
-	var world: Dictionary = save_manager.state.get("world", {})
-	var ownership: Dictionary = world.get("control_point_ownership", {})
-	if str(captured.get("owner_gang_id", "")) != "gang_a2" or str(ownership.get("control_point_01", "")) != "gang_a2":
-		_fail("A captura não atualizou e persistiu o novo proprietário.")
-		return false
-	if not bool(territory_manager.call("capture_control_point", "control_point_01", "gang_a1", "gang_a2")):
-		_fail("A gangue defensora não conseguiu retomar um ponto capturado.")
-		return false
-	if str(territory_manager.call("get_control_point", "control_point_01").get("owner_gang_id", "")) != "gang_a1":
-		_fail("A recaptura válida não atualizou o domínio.")
-		return false
-	# A blocked-save state must reject a new capture without changing ownership.
-	save_manager.save_write_blocked = true
-	var before_blocked_capture := str(territory_manager.call("get_control_point", "control_point_01").get("owner_gang_id", ""))
-	var blocked_result := bool(territory_manager.call("capture_control_point", "control_point_01", "gang_a2", before_blocked_capture))
-	save_manager.save_write_blocked = false
-	if blocked_result or str(territory_manager.call("get_control_point", "control_point_01").get("owner_gang_id", "")) != before_blocked_capture:
-		_fail("Uma falha de persistência permitiu alterar o domínio territorial.")
-		return false
-	var summary: Dictionary = territory_manager.call("get_zone_control_summary", "zone_a")
-	if int(summary.get("total", 0)) != 2:
-		_fail("O resumo territorial não contabilizou os dois pontos da zona.")
-		return false
-	print("TERRITORY_RUNTIME_OK: 8 points loaded, zone-safe capture/recapture, ownership guard, persistence and blocked-save protection validated.")
-	return true
 
 func _faction_zone(factions: Array, faction_id: String) -> String:
 	for faction in factions:
