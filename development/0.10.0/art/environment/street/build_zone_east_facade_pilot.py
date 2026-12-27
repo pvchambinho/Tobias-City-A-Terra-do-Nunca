@@ -1,4 +1,5 @@
 import bpy
+import bmesh
 import math
 from pathlib import Path
 
@@ -43,8 +44,7 @@ def cube(name, loc, size, mat, bevel=0.025):
         b = o.modifiers.new("Small manufactured edge", "BEVEL")
         b.width = bevel
         b.segments = 2
-        o.modifiers.new("Weighted normals", "WEIGHTED_NORMAL")
-    return o
+        return o
 
 def cylinder(name, loc, radius, depth, mat, rotation=(0,0,0)):
     bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=radius, depth=depth, location=loc, rotation=rotation)
@@ -121,6 +121,21 @@ combined.name = "ZoneEastFoundryFacade_Visual"
 for mod in list(combined.modifiers):
     bpy.context.view_layer.objects.active = combined
     bpy.ops.object.modifier_apply(modifier=mod.name)
+
+# Rebuild face winding and remove degenerate edges before GLB export.
+# Weighted Normal modifiers required Auto Smooth in Blender 3.0.1 and
+# generated modifier errors, so bevel geometry retains valid face normals.
+bm = bmesh.new()
+bm.from_mesh(combined.data)
+bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-6)
+bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+bm.to_mesh(combined.data)
+bm.free()
+combined.data.validate(verbose=True)
+combined.data.update()
+for polygon in combined.data.polygons:
+    if not all(math.isfinite(component) for component in polygon.normal):
+        raise RuntimeError("Non-finite polygon normal in generated facade")
 
 bpy.ops.object.select_all(action="DESELECT")
 combined.select_set(True)
