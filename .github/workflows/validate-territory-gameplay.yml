@@ -42,5 +42,11 @@ jobs:
             echo "GDScript parse errors detected during project import."
             exit 1
           fi
-      - name: Validate territorial markers, rival assignments and HUD
-        run: godot --headless --path development/0.10.0 res://scenes/validate_territory_gameplay.tscn
+      - name: Validate territorial capture flow and persistence
+        run: |
+          godot --headless --path development/0.10.0 res://scenes/validate_territory_gameplay.tscn > /tmp/territory-gameplay.log 2>&1 || { cat /tmp/territory-gameplay.log; exit 1; }
+          cat /tmp/territory-gameplay.log
+          if grep -E "ERROR:|SCRIPT ERROR:|Parse Error:|TERRITORY_GAMEPLAY_VALIDATION_FAILED" /tmp/territory-gameplay.log; then
+            echo "Territorial gameplay validation emitted runtime errors."
+            exit 1
+          fi
