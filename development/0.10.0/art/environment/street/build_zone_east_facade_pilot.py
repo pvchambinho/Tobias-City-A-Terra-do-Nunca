@@ -47,6 +47,7 @@ def cube(name, loc, size, mat, bevel=0.025):
         return o
 
 def cylinder(name, loc, radius, depth, mat, rotation=(0,0,0)):
+    # Blender 3.0.1 cannot evaluate Weighted Normal without Auto Smooth; bevel geometry is sufficient.
     bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=radius, depth=depth, location=loc, rotation=rotation)
     o = bpy.context.object
     o.name = name
