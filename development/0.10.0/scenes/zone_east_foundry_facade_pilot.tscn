@@ -1,0 +1,41 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://art/environment/street/zone_east_foundry_facade.glb" id="1_facade"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_left"]
+size = Vector3(2.9, 5.4, 4.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_right"]
+size = Vector3(2.9, 5.4, 4.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rear"]
+size = Vector3(6.2, 0.55, 4.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_upper"]
+size = Vector3(12.0, 5.6, 5.0)
+
+[node name="ZoneEastFoundryFacadePilot" type="Node3D"]
+metadata/pilot_zone = "Leste"
+metadata/visual_asset = "res://art/environment/street/zone_east_foundry_facade.glb"
+
+[node name="Visual" parent="." instance=ExtResource("1_facade")]
+
+[node name="Collision" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 1
+
+[node name="LeftWing" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-4.55, 0, 2.0)
+shape = SubResource("BoxShape3D_left")
+
+[node name="RightWing" type="CollisionShape3D" parent="Collision"]
+position = Vector3(4.55, 0, 2.0)
+shape = SubResource("BoxShape3D_right")
+
+[node name="RearGroundWall" type="CollisionShape3D" parent="Collision"]
+position = Vector3(0, 2.35, 2.1)
+shape = SubResource("BoxShape3D_rear")
+
+[node name="UpperStructure" type="CollisionShape3D" parent="Collision"]
+position = Vector3(0, 0, 6.7)
+shape = SubResource("BoxShape3D_upper")
