@@ -1,0 +1,72 @@
+name: Inspect AssetRipper release archive
+
+on:
+  push:
+    branches:
+      - development/0.10.1-full-gameplay-integration
+    paths:
+      - .github/workflows/inspect-assetripper-release.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Download AssetRipper archive from Tobias City release
+        shell: bash
+        run: |
+          set -euo pipefail
+          URL="https://github.com/pvchambinho/Tobias-City-A-Terra-do-Nunca/releases/download/visual-references-56/AssetRipper_export_20261226_224249.zip"
+          curl --fail --location --retry 3 --retry-delay 2 "$URL" -o /tmp/assetripper-export.zip
+          echo "Downloaded bytes: $(stat -c%s /tmp/assetripper-export.zip)"
+          sha256sum /tmp/assetripper-export.zip | tee /tmp/archive-sha256.txt
+          unzip -tq /tmp/assetripper-export.zip
+      - name: Build archive inventory
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import collections, pathlib, subprocess
+          archive = "/tmp/assetripper-export.zip"
+          listing = subprocess.check_output(["unzip", "-Z1", archive], text=True, errors="replace").splitlines()
+          ext_counts = collections.Counter(pathlib.PurePosixPath(p).suffix.lower() or "[sem extensão]" for p in listing)
+          top_counts = collections.Counter((p.split("/", 1)[0] if "/" in p else "[raiz]") for p in listing)
+          interesting = {".unity", ".prefab", ".asset", ".fbx", ".obj", ".gltf", ".glb", ".blend", ".png", ".jpg", ".jpeg", ".tga", ".psd", ".mat", ".shader", ".cs", ".controller", ".anim", ".wav", ".mp3", ".ogg"}
+          with open("assetripper-inventory.txt", "w", encoding="utf-8") as f:
+              f.write("ASSETRIPPER RELEASE ARCHIVE INVENTORY\n")
+              f.write(f"Total entries: {len(listing)}\n\n")
+              f.write("TOP-LEVEL DIRECTORIES / COUNTS\n")
+              for k,v in top_counts.most_common():
+                  f.write(f"{v:8}  {k}\n")
+              f.write("\nFILE TYPES\n")
+              for k,v in ext_counts.most_common():
+                  f.write(f"{v:8}  {k}\n")
+              f.write("\nUNITY / 3D / ART / AUDIO CANDIDATES (first 1500)\n")
+              candidates = [p for p in listing if pathlib.PurePosixPath(p).suffix.lower() in interesting]
+              f.write(f"Candidate count: {len(candidates)}\n")
+              for p in candidates[:1500]:
+                  f.write(p + "\n")
+              if len(candidates) > 1500:
+                  f.write(f"... {len(candidates)-1500} additional paths omitted\n")
+              f.write("\nALL ARCHIVE PATHS (first 5000)\n")
+              for p in listing[:5000]:
+                  f.write(p + "\n")
+              if len(listing) > 5000:
+                  f.write(f"... {len(listing)-5000} additional paths omitted\n")
+          print(f"Entries: {len(listing)}; candidates: {len(candidates)}")
+          PY
+          cat /tmp/archive-sha256.txt
+          head -n 100 assetripper-inventory.txt
+      - name: Upload inventory report
+        uses: actions/upload-artifact@v4
+        with:
+          name: assetripper-release-inventory
+          path: |
+            assetripper-inventory.txt
+            /tmp/archive-sha256.txt
+          if-no-files-found: error
+          retention-days: 7
