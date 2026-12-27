@@ -40,6 +40,9 @@ func _process(delta: float) -> void:
 		return
 	var nearest_id := _find_nearest_point()
 	if nearest_id != active_point_id:
+		if not active_point_id.is_empty() and progress_by_point.has(active_point_id):
+			if float(progress_by_point[active_point_id]) < CAPTURE_DURATION:
+				progress_by_point[active_point_id] = 0.0
 		active_point_id = nearest_id
 		_refresh_prompt()
 	if active_point_id.is_empty():
@@ -82,7 +85,11 @@ func _load_points() -> void:
 	for value in _atlas.get("control_points", []):
 		if value is Dictionary:
 			var point: Dictionary = value.duplicate(true)
-			points[str(point.get("id", ""))] = point
+			var point_id := str(point.get("id", ""))
+			var saved_point: Dictionary = TerritoryManager.get_control_point(point_id)
+			if not saved_point.is_empty():
+				point["owner_gang_id"] = str(saved_point.get("owner_gang_id", point.get("owner_gang_id", "")))
+			points[point_id] = point
 
 func _build_markers() -> void:
 	var zone_origins := {
@@ -250,6 +257,7 @@ func _complete_capture(point_id: String) -> void:
 		point["owner_gang_id"] = attacker
 		points[point_id] = point
 		progress_by_point[point_id] = CAPTURE_DURATION
+		defenders_by_point.erase(point_id)
 		_update_marker(point_id)
 		prompt_label.text = "PONTO CAPTURADO"
 		feedback_label.text = "NOVO DOMÍNIO: " + _owner_name(attacker).to_upper()
