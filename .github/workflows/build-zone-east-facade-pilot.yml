@@ -73,7 +73,7 @@ jobs:
           fi
           godot --verbose --headless --path /tmp/facade-godot --script res://scripts/validate_zone_east_facade_pilot.gd > /tmp/godot-facade-test.log 2>&1 || { cat /tmp/godot-facade-test.log; exit 1; }
           cat /tmp/godot-facade-test.log
-          if grep -E "ERROR:|SCRIPT ERROR:|Parse Error:|ObjectDB instances leaked|AudioStream(WAV|PlaybackWAV)|Parameter \\"m\\" is null" /tmp/godot-facade-test.log; then
+          if grep -E "ERROR:|SCRIPT ERROR:|Parse Error:|ObjectDB instances leaked|AudioStream(WAV|PlaybackWAV)|Parameter.*is null" /tmp/godot-facade-test.log; then
             echo "Facade validation emitted runtime errors or resource leaks."
             exit 1
           fi
