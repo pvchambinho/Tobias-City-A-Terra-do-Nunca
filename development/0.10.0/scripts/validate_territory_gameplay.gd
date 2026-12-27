@@ -35,23 +35,23 @@ func _run() -> void:
 
 	# Simula a vitória do encontro e exercita a mesma conclusão usada pelo gameplay:
 	# o serviço territorial só muda o domínio depois de salvar com sucesso.
-	var point_id := "control_point_01"
-	var initial_owner := str(_controller.call("get_control_point_owner", point_id))
-	var attacking_gang := str(_controller.call("get_attacking_gang_for_point", point_id))
+	var capture_point_id := "control_point_01"
+	var initial_owner := str(_controller.call("get_control_point_owner", capture_point_id))
+	var attacking_gang := str(_controller.call("get_attacking_gang_for_point", capture_point_id))
 	var encounters: Dictionary = _controller.get("defenders_by_point")
-	encounters[point_id] = []
+	encounters[capture_point_id] = []
 	_controller.set("defenders_by_point", encounters)
-	_controller.call("_complete_capture", point_id)
-	var captured: Dictionary = TerritoryManager.get_control_point(point_id)
+	_controller.call("_complete_capture", capture_point_id)
+	var captured: Dictionary = TerritoryManager.get_control_point(capture_point_id)
 	if str(captured.get("owner_gang_id", "")) != attacking_gang:
 		_fail("A conclusão do encontro não atualizou o proprietário territorial.")
 		return
 	var world: Dictionary = SaveManager.state.get("world", {})
 	var ownership: Dictionary = world.get("control_point_ownership", {})
-	if str(ownership.get(point_id, "")) != attacking_gang:
+	if str(ownership.get(capture_point_id, "")) != attacking_gang:
 		_fail("A nova propriedade não foi gravada no estado persistente.")
 		return
-	if str(_controller.call("get_control_point_owner", point_id)) != attacking_gang:
+	if str(_controller.call("get_control_point_owner", capture_point_id)) != attacking_gang:
 		_fail("O estado visual/runtime não acompanhou a captura confirmada.")
 		return
 	if initial_owner == attacking_gang:
@@ -60,9 +60,9 @@ func _run() -> void:
 
 	# Um salvamento bloqueado não pode alterar a propriedade.
 	SaveManager.save_write_blocked = true
-	_controller.call("_complete_capture", point_id)
+	_controller.call("_complete_capture", capture_point_id)
 	SaveManager.save_write_blocked = false
-	var after_blocked: Dictionary = TerritoryManager.get_control_point(point_id)
+	var after_blocked: Dictionary = TerritoryManager.get_control_point(capture_point_id)
 	if str(after_blocked.get("owner_gang_id", "")) != attacking_gang:
 		_fail("Uma falha de persistência alterou indevidamente o proprietário.")
 		return
