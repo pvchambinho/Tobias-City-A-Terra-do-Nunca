@@ -198,7 +198,10 @@ func _validate_territory_runtime() -> bool:
 	if str(captured.get("owner_gang_id", "")) != "gang_a2" or str(ownership.get("control_point_01", "")) != "gang_a2":
 		_fail("A captura não atualizou e persistiu o novo proprietário.")
 		return false
-	if bool(territory_manager.call("capture_control_point", "control_point_01", "gang_a1", "gang_a2")) and str(territory_manager.call("get_control_point", "control_point_01").get("owner_gang_id", "")) != "gang_a1":
+	if not bool(territory_manager.call("capture_control_point", "control_point_01", "gang_a1", "gang_a2")):
+		_fail("A gangue defensora não conseguiu retomar um ponto capturado.")
+		return false
+	if str(territory_manager.call("get_control_point", "control_point_01").get("owner_gang_id", "")) != "gang_a1":
 		_fail("A recaptura válida não atualizou o domínio.")
 		return false
 	# A blocked-save state must reject a new capture without changing ownership.
