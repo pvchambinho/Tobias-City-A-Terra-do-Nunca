@@ -229,10 +229,10 @@ func _start_or_continue_encounter(point_id: String) -> void:
 		defender.set("move_speed", 2.1)
 		defender.set("attack_damage", 7)
 		defender.set("patrol_radius", 1.2)
-		defender.position = marker.global_position + Vector3(-1.8 if index == 0 else 1.8, 0.0, 1.2)
 		defender.add_to_group("territory_point_defenders")
 		defender.set_meta("control_point_id", point_id)
 		world_root.add_child(defender)
+		defender.global_position = marker.global_position + Vector3(-1.8 if index == 0 else 1.8, 0.0, 1.2)
 		defenders.append(defender)
 	defenders_by_point[point_id] = defenders
 	progress_by_point[point_id] = 0.0
