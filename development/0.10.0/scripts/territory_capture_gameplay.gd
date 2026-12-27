@@ -112,6 +112,11 @@ func _build_markers() -> void:
 		marker.set_meta("point_id", str(point_id))
 		marker.set_meta("zone_id", zone_id)
 		add_child(marker)
+		# O renderer dummy não possui armazenamento de malhas. Mantemos os nós e
+		# suas posições para testar proximidade, mas omitimos recursos 3D no CI.
+		if DisplayServer.get_name() == "headless":
+			markers[str(point_id)] = marker
+			continue
 		var pole := MeshInstance3D.new()
 		var pole_mesh := CylinderMesh.new()
 		pole_mesh.top_radius = 0.055
