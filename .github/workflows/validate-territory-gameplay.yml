@@ -44,9 +44,13 @@ jobs:
           fi
       - name: Validate territorial capture flow and persistence
         run: |
-          godot --headless --path development/0.10.0 res://scenes/validate_territory_gameplay.tscn > /tmp/territory-gameplay.log 2>&1 || { cat /tmp/territory-gameplay.log; exit 1; }
+          godot --verbose --headless --path development/0.10.0 res://scenes/validate_territory_gameplay.tscn > /tmp/territory-gameplay.log 2>&1 || { cat /tmp/territory-gameplay.log; exit 1; }
           cat /tmp/territory-gameplay.log
-          if grep -E "ERROR:|SCRIPT ERROR:|Parse Error:|TERRITORY_GAMEPLAY_VALIDATION_FAILED" /tmp/territory-gameplay.log; then
-            echo "Territorial gameplay validation emitted runtime errors."
+          if grep -E "ERROR:|SCRIPT ERROR:|Parse Error:|TERRITORY_GAMEPLAY_VALIDATION_FAILED|ObjectDB instances leaked" /tmp/territory-gameplay.log; then
+            echo "Territorial gameplay validation emitted runtime errors or leaked ObjectDB instances."
+            exit 1
+          fi
+          if ! grep -q "TERRITORY_GAMEPLAY_OK:" /tmp/territory-gameplay.log; then
+            echo "Territorial gameplay validation did not emit its success marker."
             exit 1
           fi
