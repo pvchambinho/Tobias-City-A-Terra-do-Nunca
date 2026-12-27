@@ -190,7 +190,8 @@ func _find_nearest_point() -> String:
 func _refresh_prompt() -> void:
 	if not is_instance_valid(prompt_layer):
 		return
-	prompt_layer.get_child(0).visible = not active_point_id.is_empty()
+	var panel := prompt_layer.get_child(0) as Control
+	panel.visible = not active_point_id.is_empty()
 	progress_bar.value = float(progress_by_point.get(active_point_id, 0.0)) / CAPTURE_DURATION * 100.0
 	if active_point_id.is_empty():
 		return
