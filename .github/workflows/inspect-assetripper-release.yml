@@ -14,7 +14,7 @@ permissions:
 jobs:
   inspect-release:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - name: Download AssetRipper archive from Tobias City release
         shell: bash
@@ -25,48 +25,62 @@ jobs:
           echo "Downloaded bytes: $(stat -c%s /tmp/assetripper-export.zip)"
           sha256sum /tmp/assetripper-export.zip | tee /tmp/archive-sha256.txt
           unzip -tq /tmp/assetripper-export.zip
-      - name: Build archive inventory
+
+      - name: Build detailed Unity asset report
         shell: bash
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import collections, pathlib, subprocess
+          import collections, pathlib, subprocess, zipfile, re
           archive = "/tmp/assetripper-export.zip"
-          listing = subprocess.check_output(["unzip", "-Z1", archive], text=True, errors="replace").splitlines()
-          ext_counts = collections.Counter(pathlib.PurePosixPath(p).suffix.lower() or "[sem extensão]" for p in listing)
-          top_counts = collections.Counter((p.split("/", 1)[0] if "/" in p else "[raiz]") for p in listing)
-          interesting = {".unity", ".prefab", ".asset", ".fbx", ".obj", ".gltf", ".glb", ".blend", ".png", ".jpg", ".jpeg", ".tga", ".psd", ".mat", ".shader", ".cs", ".controller", ".anim", ".wav", ".mp3", ".ogg"}
-          with open("assetripper-inventory.txt", "w", encoding="utf-8") as f:
-              f.write("ASSETRIPPER RELEASE ARCHIVE INVENTORY\n")
-              f.write(f"Total entries: {len(listing)}\n\n")
-              f.write("TOP-LEVEL DIRECTORIES / COUNTS\n")
-              for k,v in top_counts.most_common():
-                  f.write(f"{v:8}  {k}\n")
-              f.write("\nFILE TYPES\n")
-              for k,v in ext_counts.most_common():
-                  f.write(f"{v:8}  {k}\n")
-              f.write("\nUNITY / 3D / ART / AUDIO CANDIDATES (first 1500)\n")
-              candidates = [p for p in listing if pathlib.PurePosixPath(p).suffix.lower() in interesting]
-              f.write(f"Candidate count: {len(candidates)}\n")
-              for p in candidates[:1500]:
-                  f.write(p + "\n")
-              if len(candidates) > 1500:
-                  f.write(f"... {len(candidates)-1500} additional paths omitted\n")
-              f.write("\nALL ARCHIVE PATHS (first 5000)\n")
-              for p in listing[:5000]:
-                  f.write(p + "\n")
-              if len(listing) > 5000:
-                  f.write(f"... {len(listing)-5000} additional paths omitted\n")
-          print(f"Entries: {len(listing)}; candidates: {len(candidates)}")
+          with zipfile.ZipFile(archive) as z:
+              infos = [i for i in z.infolist() if not i.is_dir()]
+              names = [i.filename for i in infos]
+              sizes = {i.filename: i.file_size for i in infos}
+              root = "AssetRipper_export_20261226_224249/ExportedProject/"
+              asset_root = root + "Assets/"
+              ext_counts = collections.Counter(pathlib.PurePosixPath(p).suffix.lower() or "[sem extensão]" for p in names)
+              asset_paths = [p for p in names if p.startswith(asset_root)]
+              dirs = collections.Counter(str(pathlib.PurePosixPath(p).parent.relative_to(asset_root)) for p in asset_paths)
+              groups = {
+                  "UNITY_SCENES": [p for p in names if p.lower().endswith(".unity")],
+                  "C_SHARP_SCRIPTS": [p for p in names if p.lower().endswith(".cs")],
+                  "PREFABS": [p for p in names if p.lower().endswith(".prefab")],
+                  "MESH_AND_MODEL_CANDIDATES": [p for p in names if any(k in p.lower() for k in ("/mesh/", "/model/", "/models/", "mesh", "model")) and pathlib.PurePosixPath(p).suffix.lower() in (".asset", ".fbx", ".obj", ".glb", ".gltf")],
+                  "TEXTURES": [p for p in names if pathlib.PurePosixPath(p).suffix.lower() in (".png", ".jpg", ".jpeg", ".tga", ".psd", ".texture2d")],
+                  "MATERIALS": [p for p in names if pathlib.PurePosixPath(p).suffix.lower() in (".mat",)],
+                  "ANIMATIONS_AND_CONTROLLERS": [p for p in names if pathlib.PurePosixPath(p).suffix.lower() in (".anim", ".controller", ".overridecontroller", ".playable")],
+                  "AUDIO": [p for p in names if pathlib.PurePosixPath(p).suffix.lower() in (".ogg", ".wav", ".mp3", ".aiff")],
+                  "SHADERS": [p for p in names if pathlib.PurePosixPath(p).suffix.lower() in (".shader", ".compute", ".hlsl", ".cginc")],
+                  "PROJECT_CONFIG": [p for p in names if any(p.endswith(x) for x in ("ProjectVersion.txt", "Packages/manifest.json", "EditorBuildSettings.asset", "GraphicsSettings.asset", "QualitySettings.asset", "InputManager.asset"))]
+              }
+              with open("assetripper-detailed-report.txt", "w", encoding="utf-8") as f:
+                  f.write("ASSETRIPPER DETAILED INVENTORY / TECHNICAL TRIAGE\n")
+                  f.write(f"Archive entries: {len(infos)}\n")
+                  f.write(f"ExportedProject Assets entries: {len(asset_paths)}\n\n")
+                  f.write("FILE TYPES\n")
+                  for ext,n in ext_counts.most_common(): f.write(f"{n:6}  {ext}\n")
+                  f.write("\nASSET SUBDIRECTORIES\n")
+                  for d,n in dirs.most_common(): f.write(f"{n:6}  {d}\n")
+                  for title, paths in groups.items():
+                      f.write(f"\n{title} ({len(paths)})\n")
+                      for p in sorted(paths): f.write(f"{sizes[p]:12}  {p}\n")
+                  f.write("\nLARGEST 100 FILES\n")
+                  for p in sorted(names, key=lambda x:sizes[x], reverse=True)[:100]:
+                      f.write(f"{sizes[p]:12}  {p}\n")
+                  f.write("\nALL FILE PATHS\n")
+                  for p in sorted(names): f.write(p+"\n")
+              print(f"entries={len(infos)} assets={len(asset_paths)} scenes={len(groups['UNITY_SCENES'])} scripts={len(groups['C_SHARP_SCRIPTS'])} prefabs={len(groups['PREFABS'])}")
           PY
           cat /tmp/archive-sha256.txt
-          head -n 100 assetripper-inventory.txt
-      - name: Upload inventory report
+          sed -n '1,180p' assetripper-detailed-report.txt
+
+      - name: Upload detailed report
         uses: actions/upload-artifact@v4
         with:
-          name: assetripper-release-inventory
+          name: assetripper-detailed-report
           path: |
-            assetripper-inventory.txt
+            assetripper-detailed-report.txt
             /tmp/archive-sha256.txt
           if-no-files-found: error
           retention-days: 7
